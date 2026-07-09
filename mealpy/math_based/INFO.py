@@ -1,46 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:29, 21/05/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalINFO(Optimizer):
-    """
-    The original version of: weIghted meaN oF vectOrs (INFO)
-
-    Links:
-        1. https://www.sciencedirect.com/science/article/abs/pii/S0957417422000173
-        2. https://aliasgharheidari.com/INFO.html
-        3. https://doi.org/10.1016/j.eswa.2022.116516
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, INFO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = INFO.OriginalINFO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Ahmadianfar, I., Heidari, A. A., Noshadian, S., Chen, H., & Gandomi, A. H. (2022). INFO: An efficient optimization
-    algorithm based on weighted mean of vectors. Expert Systems with Applications, 195, 116516.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -68,10 +32,8 @@ class OriginalINFO(Optimizer):
 
         pop_new = []
         for idx in range(0, self.pop_size):
-            ## Updating rule stage
             delta = 2 * self.generator.random() * alpha - alpha            # Eq. (5)
             sigma = 2 * self.generator.random() * alpha - alpha            # Eq. (9)
-            ## Select three random solution
             a, b, c = self.generator.choice(range(0, self.pop_size), 3, replace=False)
             e1 = 1e-25
             epsilon = e1 * self.generator.random()
@@ -101,7 +63,6 @@ class OriginalINFO(Optimizer):
             WM2 = delta * (w4 * (self.g_best.solution - better.solution) +          # Eq. (4.6)
                            w5 * (self.g_best.solution - g_worst.solution) +
                             w6 * (better.solution - g_worst.solution)) / (Wt2 + 1) + epsilon
-            ## Determine MeanRule
             r = self.generator.uniform(0.1, 0.5)
             mean_rule = r * WM1 + (1 - r) * WM2         # Eq. (4)
             if self.generator.random() < 0.5:                # Eq. (8)
@@ -114,7 +75,6 @@ class OriginalINFO(Optimizer):
                      (self.pop[b].solution - self.pop[c].solution) / (fit_b - fit_c + 1)
                 z2 = better.solution + sigma * (self.generator.random() * mean_rule) + self.generator.random() * \
                      (self.pop[a].solution - self.pop[b].solution) / (fit_a - fit_b + 1)
-            ## Vector combining stage
             mu = 0.05 * self.generator.random(self.problem.n_dims)
             u1 = z1 + mu * np.abs(z1 - z2)      # Eq. (10.1)
             u2 = z2 + mu * np.abs(z1 - z2)      # Eq. (10.2)
@@ -122,7 +82,6 @@ class OriginalINFO(Optimizer):
             cond2 = self.generator.random(self.problem.n_dims) < 0.05
             x1 = np.where(cond1, u1, u2)
             pos_new = np.where(cond2, x1, self.pop[idx].solution)       # Eq. (10.3)
-            ## Local search stage
             if self.generator.random() < 0.5:
                 L = int(self.generator.random() < 0.5)     # 0 or 1
                 v1 = (1 - L) * 2 * self.generator.random() + L     # Eqs. (11.5)

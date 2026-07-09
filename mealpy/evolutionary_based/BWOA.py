@@ -1,49 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 11:40, 20/12/2025 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalBWOA(Optimizer):
-    """
-    The original version of: Black Widow Optimization Algorithm (BWOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.engappai.2019.103249
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pp (float): [0, 1], procreating rate, default = 0.6
-        + cr (float): [0, 1], cannibalism rate, default = 0.44
-        + pm (float): [0, 1], mutation rate, default = 0.4
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BWOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function,
-    >>> }
-    >>>
-    >>> model = BWOA.OriginalBWOA(epoch=1000, pop_size=50, pp=0.6, cr=0.44, pm=0.4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hayyolalam, V. and Pourhaji Kazem, A.A., 2020. Black widow optimization algorithm: A novel meta-heuristic
-    approach for solving engineering optimization problems. Engineering Applications of Artificial Intelligence, 87, 103249.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pp: float = 0.6, cr: float = 0.44,
                  pm: float = 0.4, **kwargs: object) -> None:

@@ -1,51 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 07:44, 08/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class ImprovedBSO(Optimizer):
-    """
-    The improved version: Improved Brain Storm Optimization (IBSO)
-
-    Notes:
-        + Remove some probability parameters, and some unnecessary equations.
-        + The Levy-flight technique is employed to enhance the algorithm's robustness and resilience in challenging environments.
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + m_clusters (int): [3, 10], number of clusters (m in the paper)
-        + p1 (float): 25% percent
-        + p2 (float): 50% percent changed by its own (local search), 50% percent changed by outside (global search)
-        + p3 (float): 75% percent develop the old idea, 25% invented new idea based on levy-flight
-        + p4 (float): [0.4, 0.6], Need more weights on the centers instead of the random position
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BSO.ImprovedBSO(epoch=1000, pop_size=50, m_clusters = 5, p1 = 0.25, p2 = 0.5, p3 = 0.75, p4 = 0.6)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] El-Abd, M. (2017). Global-best brain storm optimization algorithm. Swarm and evolutionary computation, 37, 27-44.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, m_clusters: int = 5,
                  p1: float = 0.25, p2: float = 0.5, p3: float = 0.75, p4: float = 0.5, **kwargs: object) -> None:
@@ -127,7 +86,6 @@ class ImprovedBSO(Optimizer):
                 pop_group[idx] = self.update_target_for_population(pop_group[idx])
                 pop_group[idx] = self.greedy_selection_population(self.pop_group[idx], pop_group[idx], self.problem.minmax)
 
-        # Needed to update the centers and population
         self.centers = self.find_cluster__(pop_group)
         self.pop = []
         for idx in range(0, self.m_clusters):
@@ -135,44 +93,6 @@ class ImprovedBSO(Optimizer):
 
 
 class OriginalBSO(ImprovedBSO):
-    """
-    The original version of: Brain Storm Optimization (BSO)
-
-    Links:
-        1. https://doi.org/10.1007/978-3-642-21515-5_36
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + m_clusters (int): [3, 10], number of clusters (m in the paper)
-        + p1 (float): [0.1, 0.5], probability
-        + p2 (float): [0.5, 0.95], probability
-        + p3 (float): [0.2, 0.8], probability
-        + p4 (float): [0.2, 0.8], probability
-        + slope (int): [10, 15, 20, 25], changing logsig() function's slope (k: in the paper)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BSO.OriginalBSO(epoch=1000, pop_size=50, m_clusters = 5, p1 = 0.2, p2 = 0.8, p3 = 0.4, p4 = 0.5, slope = 20)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Shi, Y., 2011, June. Brain storm optimization algorithm. In International
-    conference in swarm intelligence (pp. 303-309). Springer, Berlin, Heidelberg.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, m_clusters: int = 5, p1: float = 0.2,
                  p2: float = 0.8, p3: float = 0.4, p4: float = 0.5, slope: int = 20, **kwargs: object) -> None:
@@ -239,7 +159,6 @@ class OriginalBSO(ImprovedBSO):
             for idx in range(0, self.m_clusters):
                 pop_group[idx] = self.update_target_for_population(pop_group[idx])
                 pop_group[idx] = self.greedy_selection_population(self.pop_group[idx], pop_group[idx], self.problem.minmax)
-        # Needed to update the centers and population
         self.centers = self.find_cluster__(pop_group)
         self.pop = []
         for idx in range(0, self.m_clusters):

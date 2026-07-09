@@ -1,50 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 00:08, 27/10/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalAGTO(Optimizer):
-    """
-    The original version of: Artificial Gorilla Troops Optimization (AGTO)
-
-    Links:
-        1. https://doi.org/10.1002/int.22535
-        2. https://www.mathworks.com/matlabcentral/fileexchange/95953-artificial-gorilla-troops-optimizer
-
-    Notes (parameters):
-        1. p1 (float): the probability of transition in exploration phase (p in the paper), default = 0.03
-        2. p2 (float): the probability of transition in exploitation phase (w in the paper), default = 0.8
-        3. beta (float): coefficient in updating equation, should be in [-5.0, 5.0], default = 3.0
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, AGTO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = AGTO.OriginalAGTO(epoch=1000, pop_size=50, p1=0.03, p2=0.8, beta=3.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Abdollahzadeh, B., Soleimanian Gharehchopogh, F., & Mirjalili, S. (2021). Artificial gorilla troops optimizer: a new
-    nature‐inspired metaheuristic algorithm for global optimization problems. International Journal of Intelligent Systems, 36(10), 5887-5958.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, p1: float = 0.03, p2: float = 0.8, beta: float = 3.0, **kwargs: object) -> None:
         """
         Args:
@@ -69,7 +29,6 @@ class OriginalAGTO(Optimizer):
         """
         a = (np.cos(2*self.generator.random())+1) * (1 - epoch/self.epoch)
         c = a * (2 * self.generator.random() - 1)
-        ## Exploration
         pop_new = []
         for idx in range(0, self.pop_size):
             if self.generator.random() < self.p1:
@@ -95,7 +54,6 @@ class OriginalAGTO(Optimizer):
         _, self.g_best = self.update_global_best_agent(self.pop, save=False)
 
         pos_list = np.array([agent.solution for agent in self.pop])
-        ## Exploitation
         pop_new = []
         for idx in range(0, self.pop_size):
             if a >= self.p2:
@@ -121,36 +79,6 @@ class OriginalAGTO(Optimizer):
 
 
 class MGTO(Optimizer):
-    """
-    The original version of: Modified Gorilla Troops Optimization (mGTO)
-
-    Notes (parameters):
-        1. pp (float): the probability of transition in exploration phase (p in the paper), default = 0.03
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, AGTO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = AGTO.MGTO(epoch=1000, pop_size=50, pp=0.03)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mostafa, R. R., Gaheen, M. A., Abd ElAziz, M., Al-Betar, M. A., & Ewees, A. A. (2023). An improved gorilla
-    troops optimizer for global optimization problems and feature selection. Knowledge-Based Systems, 110462.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pp: float = 0.03, **kwargs: object) -> None:
         """
         Args:
@@ -181,7 +109,6 @@ class MGTO(Optimizer):
         C = F * (1 - epoch / self.epoch)
         L = C * self.generator.choice([-1, 1])
 
-        ## Elite opposition-based learning
         pos_list = np.array([agent.solution for agent in self.pop])
         d_lb, d_ub = np.min(pos_list, axis=0), np.max(pos_list, axis=0)
         pos_list = d_lb + d_ub - pos_list
@@ -197,7 +124,6 @@ class MGTO(Optimizer):
         self.pop = pop_new
         _, self.g_best = self.update_global_best_agent(self.pop, save=False)
 
-        ## Exploration
         pop_new = []
         for idx in range(0, self.pop_size):
             if self.generator.random() < self.pp:
@@ -222,13 +148,11 @@ class MGTO(Optimizer):
         _, self.g_best = self.update_global_best_agent(self.pop, save=False)
 
         pos_list = np.array([agent.solution for agent in self.pop])
-        ## Exploitation
         pop_new = []
         for idx in range(0, self.pop_size):
             if np.abs(C) >= 1:
                 g = self.generator.choice([-0.5, 2.])
                 M = (np.abs(np.mean(pos_list, axis=0)) ** g) ** (1.0 / g)
-                # print(M)
                 p = self.generator.uniform(0, 1, self.problem.n_dims)
                 pos_new = L * M * (self.pop[idx].solution - self.g_best.solution) * (0.01 * np.tan(np.pi*( p - 0.5)))
             else:

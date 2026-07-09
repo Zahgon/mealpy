@@ -1,55 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 21:00, 14/03/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalFLA(Optimizer):
-    """
-    The original version of: Fick's Law Algorithm (FLA)
-
-    Notes:
-        1. The algorithm contains a high number of parameters, some of which may be unnecessary.
-        2. Despite the complexity of the algorithms, they may not perform optimally and could potentially become trapped in local optima.
-        3. Division by the fitness value may cause overflow issues to arise.
-        4. https://www.mathworks.com/matlabcentral/fileexchange/121033-fick-s-law-algorithm-fla
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + C1 (float): factor C1, default=0.5
-        + C2 (float): factor C2, default=2.0
-        + C3 (float): factor C3, default=0.1
-        + C4 (float): factor C4, default=0.2
-        + C5 (float): factor C5, default=2.0
-        + DD (float): factor D in the paper, default=0.01
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, FLA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = FLA.OriginalFLA(epoch=1000, pop_size=50, C1 = 0.5, C2 = 2.0, C3 = 0.1, C4 = 0.2, C5 = 2.0, DD = 0.01)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hashim, F. A., Mostafa, R. R., Hussien, A. G., Mirjalili, S., & Sallam, K. M. (2023). Fick’s Law Algorithm: A physical
-    law-based algorithm for numerical optimization. Knowledge-Based Systems, 260, 110146.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, C1: float = 0.5, C2: float = 2.0,
                  C3: float = 0.1, C4: float = 0.2, C5: float = 2.0, DD: float = 0.01, **kwargs: object) -> None:
         """

@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:51, 13/10/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.utils import visualize
@@ -11,66 +7,6 @@ from mealpy.utils.logger import Logger
 
 
 class History:
-    """
-    A History class is responsible for saving each iteration's output.
-
-    Notes
-    ~~~~~
-    + Access to variables in this class:
-        + list_global_best: List of global best SOLUTION found so far in all previous generations
-        + list_current_best: List of current best SOLUTION in each previous generations
-        + list_epoch_time: List of runtime for each generation
-        + list_global_best_fit: List of global best FITNESS found so far in all previous generations
-        + list_current_best_fit: List of current best FITNESS in each previous generations
-        + list_diversity: List of DIVERSITY of swarm in all generations
-        + list_exploitation: List of EXPLOITATION percentages for all generations
-        + list_exploration: List of EXPLORATION percentages for all generations
-        + list_global_worst: List of global worst SOLUTION found so far in all previous generations
-        + list_current_worst: List of current worst SOLUTION in each previous generations
-        + list_population: List of POPULATION in each generations
-        + **Warning**, the last variable 'list_population' can cause the error related to 'memory' when saving model.
-            Better to set parameter 'save_population' to False in the input problem dictionary to not using it.
-
-    + There are 8 methods to draw available in this class:
-        + save_global_best_fitness_chart()
-        + save_local_best_fitness_chart()
-        + save_global_objectives_chart()
-        + save_local_objectives_chart()
-        + save_exploration_exploitation_chart()
-        + save_diversity_chart()
-        + save_runtime_chart()
-        + save_trajectory_chart()
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BBO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> p1 = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function,
-    >>>     "save_population": True,    # To be able to draw the trajectory figure
-    >>>     "name": "Test Function"
-    >>> }
-    >>> model = BBO.OriginalBBO(epoch=1000, pop_size=50)
-    >>> model.solve(p1)
-    >>>
-    >>> model.history.save_global_objectives_chart(filename="hello/goc")
-    >>> model.history.save_local_objectives_chart(filename="hello/loc")
-    >>> model.history.save_global_best_fitness_chart(filename="hello/gbfc")
-    >>> model.history.save_local_best_fitness_chart(filename="hello/lbfc")
-    >>> model.history.save_runtime_chart(filename="hello/rtc")
-    >>> model.history.save_exploration_exploitation_chart(filename="hello/eec")
-    >>> model.history.save_diversity_chart(filename="hello/dc")
-    >>> model.history.save_trajectory_chart(list_agent_idx=[3, 5], selected_dimensions=[3], filename="hello/tc")
-    >>>
-    >>> ## Get list of global best solution after all generations
-    >>> print(model.history.list_global_best)
-    """
 
     def __init__(self, **kwargs):
         self.list_global_best = []  # List of global best solution found so far in all previous generations
@@ -89,9 +25,6 @@ class History:
         self.logger = Logger(self.log_to, log_file=self.log_file).create_logger(name=f"{__name__}.{__class__.__name__}",
             format_str='%(asctime)s, %(levelname)s, %(name)s [line: %(lineno)d]: %(message)s')
 
-    def __set_keyword_arguments(self, kwargs):
-        for key, value in kwargs.items():
-            setattr(self, key, value)
 
     def store_initial_best_worst(self, best_agent: Agent, worst_agent: Agent) -> None:
         self.list_global_best = [best_agent.copy()]
@@ -111,53 +44,39 @@ class History:
 
     def save_global_best_fitness_chart(self, title='Global Best Fitness', legend=None, linestyle='-', color='b', x_label="#Iteration",
                                        y_label="Function Value", filename="global-best-fitness-chart", exts=(".png", ".pdf"), verbose=True):
-        # Draw global best fitness found so far in previous generations
         visualize.export_convergence_chart(data=self.list_global_best_fit, title=title, legend=legend, linestyle=linestyle,
                                  color=color, x_label=x_label, y_label=y_label, filename=filename, exts=exts, verbose=verbose)
 
     def save_local_best_fitness_chart(self, title='Local Best Fitness', legend=None, linestyle='-', color='b', x_label="#Iteration",
                                       y_label="Function Value", filename="local-best-fitness-chart", exts=(".png", ".pdf"), verbose=True):
-        # Draw current best fitness in each previous generation
         visualize.export_convergence_chart(self.list_current_best_fit, title=title, legend=legend, linestyle=linestyle, color=color,
                                  x_label=x_label, y_label=y_label, filename=filename, exts=exts, verbose=verbose)
 
     def save_runtime_chart(self, title='Runtime chart', legend=None, linestyle='-', color='b', x_label="#Iteration",
                            y_label='Second', filename="runtime-chart", exts=(".png", ".pdf"), verbose=True):
-        # Draw runtime for each generation
         visualize.export_convergence_chart(self.list_epoch_time, title=title, legend=legend, linestyle=linestyle, color=color,
                                  x_label=x_label, y_label=y_label, filename=filename, exts=exts, verbose=verbose)
 
-    ## The paper: On the exploration and exploitation in popular swarm-based metaheuristic algorithms
     def save_exploration_exploitation_chart(self, title="Exploration vs Exploitation Percentages", list_colors=('blue', 'orange'),
                                             filename="exploration-exploitation-chart", verbose=True):
-        # This exploration/exploitation chart should draws for single algorithm and single fitness function
-        # Draw exploration and exploitation chart
         visualize.export_explore_exploit_chart(data=[self.list_exploration, self.list_exploitation], title=title,
                                      list_colors=list_colors, filename=filename, verbose=verbose)
 
     def save_diversity_chart(self, title='Diversity Measurement Chart', algorithm_name='Algorithm',
                              filename="diversity-chart", verbose=True):
-        # This diversity chart should draws for multiple algorithms for a single fitness function at the same time
-        # to compare the diversity spreading
         visualize.export_diversity_chart(data=[self.list_diversity], title=title, list_legends=[algorithm_name],
                                filename=filename, verbose=verbose)
 
-    ## Because convergence chart is formulated from objective values and weights,
-    ## thus we also want to draw objective charts to understand the convergence
-    ## Need a little bit more pre-processing
 
     def save_global_objectives_chart(self, title='Global Objectives Chart', x_label="#Iteration", y_labels=None,
                                      filename="global-objectives-chart", verbose=True):
-        # 2D array / matrix 2D
         global_obj_list = np.array([agent.target.objectives for agent in self.list_global_best])
-        # Make each obj_list as a element in array for drawing
         global_obj_list = [global_obj_list[:, idx] for idx in range(0, len(global_obj_list[0]))]
         visualize.export_objectives_chart(global_obj_list, title=title, x_label=x_label, y_labels=y_labels, filename=filename, verbose=verbose)
 
     def save_local_objectives_chart(self, title='Local Objectives Chart', x_label="#Iteration", y_labels=None,
                                     filename="local-objectives-chart", verbose=True):
         current_obj_list = np.array([agent.target.objectives for agent in self.list_current_best])
-        # Make each obj_list as a element in array for drawing
         current_obj_list = [current_obj_list[:, idx] for idx in range(0, len(current_obj_list[0]))]
         visualize.export_objectives_chart(current_obj_list, title=title, x_label=x_label, y_labels=y_labels, filename=filename, verbose=verbose)
 
@@ -165,8 +84,6 @@ class History:
                               selected_dimensions=(1, 2), filename="trajectory-chart", verbose=True):
         if len(self.list_population) < 2:
             raise ValueError(f"Can't draw the trajectory because 'save_population' is set to False or the number of epochs is too small.")
-        ## Drawing trajectory of some agents in the first and second dimensions
-        # Need a little more pre-processing
         list_agent_idx = set(list_agent_idx)
         selected_dimensions = set(selected_dimensions)
         list_agent_idx = sorted(list_agent_idx)
@@ -185,9 +102,6 @@ class History:
         pos_list = []
         list_legends = []
 
-        # pop[0]: Get the first agent
-        # pop[0].solution: Get the position/solution of the first agent
-        # pop[0].solution[0]: Get the first dimension of the position of the first agent
         if n_dim == 1:
             y_label = f"x{selected_dimensions[0]}"
             for idx, id_agent in enumerate(list_agent_idx):

@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:06, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
  
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,36 +6,6 @@ from mealpy.optimizer import Optimizer
 
 
 class OriginalWOA(Optimizer):
-    """
-    The original version of: Whale Optimization Algorithm (WOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.advengsoft.2016.01.008
-        2. https://mathworks.com/matlabcentral/fileexchange/55667-the-whale-optimization-algorithm
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, WOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = WOA.OriginalWOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mirjalili, S. and Lewis, A., 2016. The whale optimization algorithm. Advances in engineering software, 95, pp.51-67.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -98,36 +64,6 @@ class OriginalWOA(Optimizer):
 
 
 class DevWOA(Optimizer):
-    """
-    The developed version of: Whale Optimization Algorithm (WOA)
-
-    Notes:
-        + Hanlding simple vector instead of loop through whole dimensions
-        + Using greedy to update position
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, WOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = WOA.DevWOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mirjalili, S. and Lewis, A., 2016. The whale optimization algorithm. Advances in engineering software, 95, pp.51-67.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -157,22 +93,17 @@ class DevWOA(Optimizer):
             p = 0.5
             b = 1
 
-            # Get pos1
             pos1 = self.g_best.solution - A * np.abs(C * self.g_best.solution - self.pop[idx].solution)
 
-            # Get pos2
             id_r2 = self.generator.choice(list(set(range(0, self.pop_size)) - {idx}))
             pos2 = self.pop[id_r2].solution - A * np.abs(C * self.pop[id_r2].solution - self.pop[idx].solution)
 
-            # Get pos3
             D1 = np.abs(self.g_best.solution - self.pop[idx].solution)
             pos3 = self.g_best.solution + np.exp(b * l) * np.cos(2 * np.pi * l) * D1
 
-            # Get final pos_new
             pos_new = pos1 if np.abs(A) < 1 else pos2
             pos_new = np.where(self.generator.random(size=self.problem.n_dims) < p, pos_new, pos3)
 
-            # Correct solution
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_empty_agent(pos_new)
             pop_new.append(agent)
@@ -185,39 +116,6 @@ class DevWOA(Optimizer):
 
 
 class HI_WOA(Optimizer):
-    """
-    The original version of: Hybrid Improved Whale Optimization Algorithm (HI-WOA)
-
-    Links:
-        1. https://ieenp.explore.ieee.org/document/8900003
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + feedback_max (int): maximum iterations of each feedback, default = 10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, WOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = WOA.HI_WOA(epoch=1000, pop_size=50, feedback_max = 10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Tang, C., Sun, W., Wu, W. and Xue, M., 2019, July. A hybrid improved whale optimization algorithm.
-    In 2019 IEEE 15th International Conference on Control and Automation (ICCA) (pp. 362-367). IEEE.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, feedback_max: int = 10, **kwargs: object) -> None:
         """
         Args:
@@ -229,7 +127,6 @@ class HI_WOA(Optimizer):
         self.epoch = self.validator.check_int("epoch", epoch, [1, 100000])
         self.pop_size = self.validator.check_int("pop_size", pop_size, [5, 10000])
         self.feedback_max = self.validator.check_int("feedback_max", feedback_max, [2, 2+int(self.epoch/2)])
-        # The maximum of times g_best doesn't change -> need to change half of population
         self.set_parameters(["epoch", "pop_size", "feedback_max"])
         self.sort_flag = True
 
@@ -258,7 +155,6 @@ class HI_WOA(Optimizer):
                     D = np.abs(C * self.g_best.solution - self.pop[idx].solution)
                     pos_new = self.g_best.solution - A * D
                 else:
-                    # x_rand = pop[self.generator.self.generator.randint(self.pop_size)]         # select random 1 position in pop
                     x_rand = self.problem.generate_solution()
                     D = np.abs(C * x_rand - self.pop[idx].solution)
                     pos_new = x_rand - A * D
@@ -275,7 +171,6 @@ class HI_WOA(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
 
-        ## Feedback Mechanism
         current_best = self.get_best_agent(self.pop, self.problem.minmax)
         if current_best.target.fitness == self.g_best.target.fitness:
             self.dyn_feedback_count += 1
@@ -289,15 +184,6 @@ class HI_WOA(Optimizer):
                 self.pop[idx] = pop_child[idx_counter]
 
 class WOAmM(Optimizer):
-    """
-    The WOAmM metaheuristic: Whale Optimization Algorithm with Modified Mutualism phase
-
-    References
-    ~~~~~~~~~~
-    [1] Chakraborty, S., Saha, A. K., Sharma, S., Mirjalili, S., & Chakraborty, R. (2021).
-    A novel enhanced whale optimization algorithm for global optimization. Computers & Industrial Engineering, 153, 107086.
-    https://doi.org/10.1016/j.cie.2020.107086
-    """
 
     def __init__(
         self,
@@ -414,7 +300,6 @@ class WOAmM(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Modified mutualism phase
         base_pop = self.pop
         new_pop = self.pop
         if self.mutualism_snapshot:
@@ -423,17 +308,13 @@ class WOAmM(Optimizer):
         for idx in range(0, self.pop_size):
             id_candidates = list(set(range(0, self.pop_size)) - {idx})
             id_m, id_n = self.generator.choice(id_candidates, size=2, replace=False)
-            # Paper: X_bf = best among Xi, Xm, Xn
-            # X_other = worse of Xm, Xn (NOT Xi, since Xi is always updated via Eq.15)
             three_agents = [(idx, base_pop[idx].target),
                            (id_m, base_pop[id_m].target),
                            (id_n, base_pop[id_n].target)]
-            # Find best among all three for X_bf
             if self.problem.minmax == "min":
                 id_best = min(three_agents, key=lambda x: x[1].fitness)[0]
             else:
                 id_best = max(three_agents, key=lambda x: x[1].fitness)[0]
-            # X_other is the worse of Xm, Xn (never Xi)
             if self.compare_target(base_pop[id_m].target, base_pop[id_n].target, self.problem.minmax):
                 id_other = id_n  # id_n is worse
             else:
@@ -462,11 +343,9 @@ class WOAmM(Optimizer):
         if self.mutualism_snapshot:
             self.pop = new_pop
 
-        # Refresh global best before WOA movement (keep best-so-far)
         current_best = self.get_best_agent(self.pop, self.problem.minmax)
         self.g_best = self.get_better_agent(current_best, self.g_best, self.problem.minmax)
 
-        # Standard WOA phase (like OriginalWOA with vector A, C per dimension)
         if self.epoch > 1:
             progress = (epoch - 1) / (self.epoch - 1)
         else:
@@ -476,7 +355,6 @@ class WOAmM(Optimizer):
         b = 1
         pop_new = []
         for idx in range(0, self.pop_size):
-            # Use vector A, C (per dimension) like OriginalWOA
             r1 = self.generator.random(self.problem.n_dims)
             r2 = self.generator.random(self.problem.n_dims)
             A = 2 * a * r1 - a
@@ -509,10 +387,6 @@ class WOAmM(Optimizer):
 
 
 class WOAmM_Paper(Optimizer):
-    """
-    WOAmM variant that follows the paper's population replacement behavior.
-    This version replaces the population after the WOA phase (no greedy selection).
-    """
 
     def __init__(
         self,
@@ -629,7 +503,6 @@ class WOAmM_Paper(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Modified mutualism phase
         base_pop = self.pop
         new_pop = self.pop
         if self.mutualism_snapshot:
@@ -638,17 +511,13 @@ class WOAmM_Paper(Optimizer):
         for idx in range(0, self.pop_size):
             id_candidates = list(set(range(0, self.pop_size)) - {idx})
             id_m, id_n = self.generator.choice(id_candidates, size=2, replace=False)
-            # Paper: X_bf = best among Xi, Xm, Xn
-            # X_other = worse of Xm, Xn (NOT Xi, since Xi is always updated via Eq.15)
             three_agents = [(idx, base_pop[idx].target),
                            (id_m, base_pop[id_m].target),
                            (id_n, base_pop[id_n].target)]
-            # Find best among all three for X_bf
             if self.problem.minmax == "min":
                 id_best = min(three_agents, key=lambda x: x[1].fitness)[0]
             else:
                 id_best = max(three_agents, key=lambda x: x[1].fitness)[0]
-            # X_other is the worse of Xm, Xn (never Xi)
             if self.compare_target(base_pop[id_m].target, base_pop[id_n].target, self.problem.minmax):
                 id_other = id_n  # id_n is worse
             else:
@@ -677,11 +546,9 @@ class WOAmM_Paper(Optimizer):
         if self.mutualism_snapshot:
             self.pop = new_pop
 
-        # Refresh global best before WOA movement (keep best-so-far)
         current_best = self.get_best_agent(self.pop, self.problem.minmax)
         self.g_best = self.get_better_agent(current_best, self.g_best, self.problem.minmax)
 
-        # Standard WOA phase (like OriginalWOA with vector A, C per dimension)
         if self.epoch > 1:
             progress = (epoch - 1) / (self.epoch - 1)
         else:
@@ -691,7 +558,6 @@ class WOAmM_Paper(Optimizer):
         b = 1
         pop_new = []
         for idx in range(0, self.pop_size):
-            # Use vector A, C (per dimension) like OriginalWOA
             r1 = self.generator.random(self.problem.n_dims)
             r2 = self.generator.random(self.problem.n_dims)
             A = 2 * a * r1 - a

@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:49, 11/09/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 from typing import Union, List, Tuple, Dict
 import numpy as np
@@ -24,47 +20,14 @@ import platform
 
 
 class ParameterGrid:
-    """
-    Please check out this class from the scikit-learn library.
-
-    It represents a grid of parameters with a discrete number of values for each parameter.
-    This class is useful for iterating over parameter value combinations using the Python
-    built-in function iter, and the generated parameter combinations' order is deterministic.
-
-    Parameters
-    ----------
-    param_grid : dict of str to sequence, or sequence of such
-        The parameter grid to explore, as a dictionary mapping estimator parameters to sequences of allowed values.
-
-        An empty dict signifies default parameters.
-
-        A sequence of dicts signifies a sequence of grids to search, and is useful to avoid exploring
-        parameter combinations that make no sense or have no effect. See the examples below.
-
-    Examples
-    --------
-    >>> from mealpy.tuner import ParameterGrid
-    >>> param_grid = {'a': [1, 2], 'b': [True, False]}
-    >>> list(ParameterGrid(param_grid)) == ([{'a': 1, 'b': True}, {'a': 1, 'b': False}, {'a': 2, 'b': True}, {'a': 2, 'b': False}])
-    True
-
-    >>> grid = [{'kernel': ['linear']}, {'kernel': ['rbf'], 'gamma': [1, 10]}]
-    >>> list(ParameterGrid(grid)) == [{'kernel': 'linear'}, {'kernel': 'rbf', 'gamma': 1}, {'kernel': 'rbf', 'gamma': 10}]
-    True
-    >>> ParameterGrid(grid)[1] == {'kernel': 'rbf', 'gamma': 1}
-    True
-
-    """
 
     def __init__(self, param_grid):
         if not isinstance(param_grid, (abc.Mapping, abc.Iterable)):
             raise TypeError(f"Parameter grid should be a dict or a list, got: {param_grid!r} of type {type(param_grid).__name__}")
 
         if isinstance(param_grid, abc.Mapping):
-            # wrap dictionary in a singleton list to support either dict or list of dicts
             param_grid = [param_grid]
 
-        # check if all entries are dictionaries of lists
         for grid in param_grid:
             if not isinstance(grid, dict):
                 raise TypeError(f"Parameter grid is not a dict ({grid!r})")
@@ -89,7 +52,6 @@ class ParameterGrid:
             Yields dictionaries mapping each estimator parameter to one of its allowed values.
         """
         for p in self.param_grid:
-            ## My version: Don't sort the key here. Keep it as it is
             if not p.items():
                 yield {}
             else:
@@ -100,7 +62,6 @@ class ParameterGrid:
 
     def __len__(self):
         """Number of points on the grid."""
-        # Product function that can handle iterables (np.product can't).
         product = partial(reduce, operator.mul)
         return sum(product(len(v) for v in p.values()) if p else 1 for p in self.param_grid)
 
@@ -117,9 +78,7 @@ class ParameterGrid:
         params : dict of str to any
             Equal to list(self)[ind]
         """
-        # This is used to make discrete sampling without replacement memory efficient.
         for sub_grid in self.param_grid:
-            # XXX: could memoize information used here
             if not sub_grid:
                 if ind == 0:
                     return {}
@@ -127,15 +86,11 @@ class ParameterGrid:
                     ind -= 1
                     continue
 
-            # Reverse so most frequent cycling parameter comes first
-            # keys, values_lists = zip(*sorted(sub_grid.items())[::-1])
-            ## My version: Don't sort the values and don't reverse here. Keep it as it is
             keys, values_lists = zip(*sub_grid.items())
             sizes = [len(v_list) for v_list in values_lists]
             total = np.product(sizes)
 
             if ind >= total:
-                # Try the next grid
                 ind -= total
             else:
                 out = {}
@@ -148,66 +103,6 @@ class ParameterGrid:
 
 
 class Tuner:
-    """Tuner utility class.
-
-    This is a feature that enables the tuning of hyper-parameters for an algorithm.
-    It also supports exporting results in various formats, such as Pandas DataFrame, JSON, and CSV.
-    This feature provides a better option compared to using GridSearchCV or ParameterGrid from the scikit-learn library to tune hyper-parameters
-
-    The important functions to note are 'execute()' and resolve()"
-
-    Args:
-        algorithm (Optimizer): the algorithm/optimizer to tune
-        param_grid (dict, list): dict or list of dictionaries
-        n_trials (int): number of repetitions
-        mode (str): set the mode to run (sequential, thread, process), default="sequential"
-        n_workers (int): effected only when mode is "thread" or "process".
-
-    Examples
-    --------
-    >>> from opfunu.cec_based.cec2017 import F52017
-    >>> from mealpy import FloatVar, BBO, Tuner
-    >>>
-    >>> f1 = F52017(30, f_bias=0)
-    >>>
-    >>> p1 = {
-    >>>     "bounds": FloatVar(lb=f1.lb, ub=f1.ub),
-    >>>     "obj_func": f1.evaluate,
-    >>>     "minmax": "min",
-    >>>     "name": "F5",
-    >>>     "log_to": "console",
-    >>> }
-    >>>
-    >>> paras_bbo_grid = {
-    >>>     "epoch": [10, 20, 30],
-    >>>     "pop_size": [30, 50, 100],
-    >>>     "n_elites": [2, 3, 4, 5],
-    >>>     "p_m": [0.01, 0.02, 0.05]
-    >>> }
-    >>> term = {
-    >>>     "max_epoch": 200,
-    >>>     "max_time": 20,
-    >>>     "max_fe": 10000
-    >>> }
-    >>> if __name__ == "__main__":
-    >>>     model = BBO.OriginalBBO()
-    >>>     tuner = Tuner(model, paras_bbo_grid)
-    >>>     tuner.execute(problem=p1, termination=term, n_trials=5, n_jobs=4, mode="thread", n_workers=6, verbose=True)
-    >>>
-    >>>     print(tuner.best_row)
-    >>>     print(tuner.best_score)
-    >>>     print(tuner.best_params)
-    >>>     print(type(tuner.best_params))
-    >>>
-    >>>     print(tuner.best_algorithm)
-    >>>     tuner.export_results(save_path="history/results", save_as="csv")
-    >>>     tuner.export_figures()
-    >>>
-    >>>     g_best = tuner.resolve(mode="thread", n_workers=4, termination=term)
-    >>>     print(g_best.solution, g_best.target.fitness)
-    >>>     print(tuner.algorithm.problem.get_name())
-    >>>     print(tuner.best_algorithm.get_name())
-    """
 
     def __init__(self, algorithm: Union[str, Optimizer] = None, param_grid: Union[Dict, List] = None, **kwargs: object) -> None:
         self.__set_keyword_arguments(kwargs)
@@ -216,30 +111,11 @@ class Tuner:
         self.param_grid = self.validator.check_is_instance("param_grid", param_grid, dict)
         self.results, self._best_row, self._best_params, self._best_score, self._best_algorithm = None, None, None, None, None
 
-    def __set_keyword_arguments(self, kwargs):
-        for key, value in kwargs.items():
-            setattr(self, key, value)
 
-    @property
-    def best_params(self):
-        return self._best_params
 
-    @best_params.setter
-    def best_params(self, x):
-        self._best_params = x
 
-    @property
-    def best_row(self):
-        return self._best_row
 
-    @property
-    def best_score(self):
-        return self._best_score
 
-    @property
-    def best_algorithm(self):
-        self.algorithm.set_parameters(self._best_params)
-        return self.algorithm
 
     def export_results(self, save_path=None, file_name="tuning_best_fit.csv"):
         """Export results to various file type
@@ -252,7 +128,6 @@ class Tuner:
             TypeError: Raises TypeError if export type is not supported
 
         """
-        ## Check parent directories
         if save_path is None:
             save_path = f"history/{self.algorithm.get_name()}"
         Path(save_path).mkdir(parents=True, exist_ok=True)
@@ -279,7 +154,6 @@ class Tuner:
             TypeError: Raises TypeError if export type is not supported
 
         """
-        ## Check parent directories
         if save_path is None:
             save_path = f"history/{self.algorithm.get_name()}"
         Path(save_path).mkdir(parents=True, exist_ok=True)
@@ -294,7 +168,6 @@ class Tuner:
         else:
             self.df_loss.to_csv(f"{save_path}/{filename}.csv", header=True, index=False)
 
-        ## Draw and save convergence figures
         para_columns = list(self.param_grid.keys())
         group_trials = self.df_loss.groupby("trial")
         for trial, groups in group_trials:
@@ -310,9 +183,7 @@ class Tuner:
                     df_final = group_df[cols]
                     legends = df_final[para].values.tolist()
                     legends = [f"{para} = {item}" for item in legends]
-                    # Remove the elites column if it exists
                     df_final = df_final.drop(para, axis=1)
-                    # Plot a line chart for each elite parameter
                     title = f'Convergence chart for {para} parameter'
                     if x_label is None:
                         x_label = "Epoch"

@@ -1,50 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:28, 21/05/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalMPA(Optimizer):
-    """
-    The developed version: Marine Predators Algorithm (MPA)
-
-    Links:
-        1. https://www.sciencedirect.com/science/article/abs/pii/S0957417420302025
-        2. https://www.mathworks.com/matlabcentral/fileexchange/74578-marine-predators-algorithm-mpa
-
-    Notes:
-        1. To use the original paper, set the training mode = "swarm"
-        2. They update the whole population at the same time before update the fitness
-        3. Two variables that they consider it as constants which are FADS = 0.2 and P = 0.5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MPA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MPA.OriginalMPA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Faramarzi, A., Heidarinejad, M., Mirjalili, S., & Gandomi, A. H. (2020).
-    Marine Predators Algorithm: A nature-inspired metaheuristic. Expert systems with applications, 152, 113377.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """

@@ -1,44 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 21:19, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class DevMVO(Optimizer):
-    """
-    The developed version: Multi-Verse Optimizer (MVO)
-
-    Notes:
-        + New routtele wheel selection can handle negative values
-        + Removed condition when self.generator.normalize fitness. So the chance to choose while whole higher --> better
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + wep_min (float): [0.05, 0.3], Wormhole Existence Probability (min in Eq.(3.3) paper, default = 0.2
-        + wep_max (float: [0.75, 1.0], Wormhole Existence Probability (max in Eq.(3.3) paper, default = 1.0
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MVO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MVO.DevMVO(epoch=1000, pop_size=50, wep_min = 0.2, wep_max = 1.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, wep_min: float = 0.2, wep_max: float = 1.0, **kwargs: object) -> None:
         """
@@ -63,9 +29,7 @@ class DevMVO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Eq. (3.3) in the paper
         wep = self.wep_max - epoch * ((self.wep_max - self.wep_min) / self.epoch)
-        # Travelling Distance Rate (Formula): Eq. (3.4) in the paper
         tdr = 1 - epoch ** (1.0 / 6) / self.epoch ** (1.0 / 6)
         pop_new = []
         for idx in range(0, self.pop_size):
@@ -90,41 +54,6 @@ class DevMVO(Optimizer):
 
 
 class OriginalMVO(DevMVO):
-    """
-    The original version of: Multi-Verse Optimizer (MVO)
-
-    Links:
-        1. https://dx.doi.org/10.1007/s00521-015-1870-7
-        2. https://www.mathworks.com/matlabcentral/fileexchange/50112-multi-verse-optimizer-mvo
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + wep_min (float): [0.05, 0.3], Wormhole Existence Probability (min in Eq.(3.3) paper, default = 0.2
-        + wep_max (float: [0.75, 1.0], Wormhole Existence Probability (max in Eq.(3.3) paper, default = 1.0
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MVO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MVO.OriginalMVO(epoch=1000, pop_size=50, wep_min = 0.2, wep_max = 1.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mirjalili, S., Mirjalili, S.M. and Hatamlou, A., 2016. Multi-verse optimizer: a nature-inspired
-    algorithm for global optimization. Neural Computing and Applications, 27(2), pp.495-513.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, wep_min: float = 0.2, wep_max: float = 1.0, **kwargs: object) -> None:
         """
@@ -136,7 +65,6 @@ class OriginalMVO(DevMVO):
         """
         super().__init__(epoch, pop_size, wep_min, wep_max, **kwargs)
 
-    # sorted_inflation_rates
     def roulette_wheel_selection__(self, weights=None):
         accumulation = np.cumsum(weights)
         p = self.generator.uniform() * accumulation[-1]
@@ -148,7 +76,6 @@ class OriginalMVO(DevMVO):
         return chosen_idx
 
     def normalize__(self, d, to_sum=True):
-        # d is a (n x dimension) np np.array
         d -= np.min(d, axis=0)
         if to_sum:
             total_vector = np.sum(d, axis=0)
@@ -168,16 +95,13 @@ class OriginalMVO(DevMVO):
         Args:
             epoch (int): The current iteration
         """
-        # Eq. (3.3) in the paper
         wep = self.wep_min + epoch * ((self.wep_max - self.wep_min) / self.epoch)
-        # Travelling Distance Rate (Formula): Eq. (3.4) in the paper
         tdr = 1 - epoch ** (1.0 / 6) / self.epoch ** (1.0 / 6)
         list_fitness_raw = np.array([item.target.fitness for item in self.pop])
         maxx = max(list_fitness_raw)
         if maxx > (2 ** 64 - 1):
             list_fitness_normalized = self.generator.uniform(0, 0.1, self.pop_size)
         else:
-            ### Normalize inflation rates (NI in Eq. (3.1) in the paper)
             list_fitness_normalized = np.reshape(self.normalize__(np.array([list_fitness_raw])), self.pop_size)  # Matrix
         pop_new = []
         for idx in range(0, self.pop_size):
@@ -188,9 +112,7 @@ class OriginalMVO(DevMVO):
                     white_hole_id = self.roulette_wheel_selection__((-1. * list_fitness_raw))
                     if white_hole_id == None or white_hole_id == -1:
                         white_hole_id = 0
-                    # Eq. (3.1) in the paper
                     black_hole_pos[jdx] = self.pop[white_hole_id].solution[jdx]
-                # Eq. (3.2) in the paper if the boundaries are all the same
                 r2 = self.generator.uniform()
                 if r2 < wep:
                     r3 = self.generator.uniform()

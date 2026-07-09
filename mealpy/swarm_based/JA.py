@@ -1,41 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 16:30, 16/11/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class DevJA(Optimizer):
-    """
-    The developed version: Jaya Algorithm (JA)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, JA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = JA.DevJA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Rao, R., 2016. Jaya: A simple and new optimization algorithm for solving constrained and
-    unconstrained optimization problems. International Journal of Industrial Engineering Computations, 7(1), pp.19-34.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -73,36 +42,6 @@ class DevJA(Optimizer):
 
 
 class OriginalJA(DevJA):
-    """
-    The original version of: Jaya Algorithm (JA)
-
-    Links:
-        1. https://www.growingscience.com/ijiec/Vol7/IJIEC_2015_32.pdf
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, JA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = JA.OriginalJA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Rao, R., 2016. Jaya: A simple and new optimization algorithm for solving constrained and
-    unconstrained optimization problems. International Journal of Industrial Engineering Computations, 7(1), pp.19-34.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -136,38 +75,6 @@ class OriginalJA(DevJA):
 
 
 class LevyJA(DevJA):
-    """
-    The original version of: Levy-flight Jaya Algorithm (LJA)
-
-    Notes
-        + All third loops in this version also are removed
-        + The beta value of Levy-flight equal to 1.8 as the best value in the paper.
-        + https://doi.org/10.1016/j.eswa.2020.113902
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, JA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = JA.LevyJA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Iacca, G., dos Santos Junior, V.C. and de Melo, V.V., 2021. An improved Jaya optimization
-    algorithm with Lévy flight. Expert Systems with Applications, 165, p.113902.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:

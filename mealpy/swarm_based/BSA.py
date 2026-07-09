@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 11:59, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,44 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalBSA(Optimizer):
-    """
-    The original version of: Bird Swarm Algorithm (BSA)
-
-    Links:
-        1. https://doi.org/10.1080/0952813X.2015.1042530
-        2. https://www.mathworks.com/matlabcentral/fileexchange/51256-bird-swarm-algorithm-bsa
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + ff (int): (5, 20), flight frequency - default = 10
-        + pff (float): the probability of foraging for food - default = 0.8
-        + c_couples (list, tuple): [c1, c2] -> (2.0, 2.0), Cognitive accelerated coefficient, Social accelerated coefficient same as PSO
-        + a_couples (list, tuple): [a1, a2] -> (1.5, 1.5), The indirect and direct effect on the birds' vigilance behaviours.
-        + fc (float): (0.1, 1.0), The followed coefficient - default = 0.5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BSA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = BSA.OriginalBSA(epoch=1000, pop_size=50, ff = 10, pff = 0.8, c1 = 1.5, c2 = 1.5, a1 = 1.0, a2 = 1.0, fc = 0.5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Meng, X.B., Gao, X.Z., Lu, L., Liu, Y. and Zhang, H., 2016. A new bio-inspired optimisation
-    algorithm: Bird Swarm Algorithm. Journal of Experimental & Theoretical Artificial Intelligence, 28(4), pp.673-687.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, ff: int = 10, pff: float = 0.8,
                  c1: float = 1.5, c2: float = 1.5, a1: float = 1.0, a2: float = 1.0, fc: float = 0.5, **kwargs: object) -> None:
@@ -126,7 +84,6 @@ class OriginalBSA(Optimizer):
                 self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
         else:
             pop_new = self.pop.copy()
-            # Divide the bird swarm into two parts: producers and scroungers.
             min_idx = np.argmin(fit_list)
             max_idx = np.argmax(fit_list)
             choose = 0

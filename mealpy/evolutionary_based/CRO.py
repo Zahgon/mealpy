@@ -1,55 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:56, 19/11/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalCRO(Optimizer):
-    """
-    The original version of: Coral Reefs Optimization (CRO)
-
-    Links:
-        1. https://downloads.hindawi.com/journals/tswj/2014/739768.pdf
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + po (float): [0.2, 0.5], the rate between free/occupied at the beginning
-        + Fb (float): [0.6, 0.9], BroadcastSpawner/ExistingCorals rate
-        + Fa (float): [0.05, 0.3], fraction of corals duplicates its self and tries to settle in a different part of the reef
-        + Fd (float): [0.05, 0.5], fraction of the worse health corals in reef will be applied depredation
-        + Pd (float): [0.1, 0.7], Probability of depredation
-        + GCR (float): [0.05, 0.2], probability for mutation process
-        + gamma_min (float): [0.01, 0.1] factor for mutation process
-        + gamma_max (float): [0.1, 0.5] factor for mutation process
-        + n_trials (int): [2, 10], number of attempts for a larvar to set in the reef.
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CRO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CRO.OriginalCRO(epoch=1000, pop_size=50, po = 0.4, Fb = 0.9, Fa = 0.1, Fd = 0.1, Pd = 0.5, GCR = 0.1, gamma_min = 0.02, gamma_max = 0.2, n_trials = 5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Salcedo-Sanz, S., Del Ser, J., Landa-Torres, I., Gil-López, S. and Portilla-Figueras, J.A., 2014.
-    The coral reefs optimization algorithm: a novel metaheuristic for efficiently solving optimization problems. The Scientific World Journal, 2014.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, po: float = 0.4, Fb: float = 0.9, Fa: float = 0.1, Fd: float = 0.1,
                  Pd: float = 0.5, GCR: float = 0.1, gamma_min: float = 0.02, gamma_max: float = 0.2, n_trials: int = 3, **kwargs: object) -> None:
@@ -102,7 +57,6 @@ class OriginalCRO(Optimizer):
         pos_new = np.where(condition, random_pos, position)
         return self.correct_solution(pos_new)
 
-    ### Crossover
     def multi_point_cross__(self, pos1, pos2):
         p1, p2 = self.generator.choice(list(range(len(pos1))), 2, replace=False)
         start, end = min(p1, p2), max(p1, p2)
@@ -110,7 +64,6 @@ class OriginalCRO(Optimizer):
         return self.correct_solution(pos_new)
 
     def larvae_setting__(self, larvae):
-        # Trial to land on a square of reefs
         for larva in larvae:
             for idx in range(self.n_trials):
                 pdx = self.generator.integers(0, self.pop_size - 1)
@@ -125,12 +78,9 @@ class OriginalCRO(Optimizer):
                         break
 
     def sort_occupied_reef__(self):
-        def reef_fitness(idx):
-            return self.pop[idx].target.fitness
         return sorted(self.occupied_idx_list, key=reef_fitness)
 
     def broadcast_spawning_brooding__(self):
-        # Step 1a
         larvae = []
         selected_corals = self.generator.choice(self.occupied_idx_list, int(len(self.occupied_idx_list) * self.Fb), replace=False)
         for idx in self.occupied_idx_list:
@@ -140,7 +90,6 @@ class OriginalCRO(Optimizer):
                 larvae.append(agent)
                 if self.mode not in self.AVAILABLE_MODES:
                     larvae[-1].target = self.get_target(pos_new)
-        # Step 1b
         while len(selected_corals) >= 2:
             id1, id2 = self.generator.choice(range(len(selected_corals)), 2, replace=False)
             pos_new = self.multi_point_cross__(self.pop[selected_corals[id1]].solution, self.pop[selected_corals[id2]].solution)
@@ -158,15 +107,12 @@ class OriginalCRO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Broadcast Spawning Brooding
         larvae = self.broadcast_spawning_brooding__()
         self.larvae_setting__(larvae)
-        ## Asexual Reproduction
         num_duplicate = int(len(self.occupied_idx_list) * self.Fa)
         pop_best = [self.pop[idx] for idx in self.occupied_idx_list]
         pop_best = self.get_sorted_and_trimmed_population(pop_best, num_duplicate, self.problem.minmax)
         self.larvae_setting__(pop_best)
-        ## Depredation
         if self.generator.random() < self.dyn_Pd:
             num__depredation__ = int(len(self.occupied_idx_list) * self.Fd)
             idx_list_sorted = self.sort_occupied_reef__()
@@ -181,49 +127,6 @@ class OriginalCRO(Optimizer):
 
 
 class OCRO(OriginalCRO):
-    """
-    The original version of: Opposition-based Coral Reefs Optimization (OCRO)
-
-    Links:
-        1. https://dx.doi.org/10.2991/ijcis.d.190930.003
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + po (float): [0.2, 0.5], the rate between free/occupied at the beginning
-        + Fb (float): [0.6, 0.9], BroadcastSpawner/ExistingCorals rate
-        + Fa (float): [0.05, 0.3], fraction of corals duplicates its self and tries to settle in a different part of the reef
-        + Fd (float): [0.05, 0.5], fraction of the worse health corals in reef will be applied depredation
-        + Pd (float): [0.1, 0.7], the maximum of probability of depredation
-        + GCR (float): [0.05, 0.2], probability for mutation process
-        + gamma_min (float): [0.01, 0.1] factor for mutation process
-        + gamma_max (float): [0.1, 0.5] factor for mutation process
-        + n_trials (int): [2, 10], number of attempts for a larvar to set in the reef
-        + restart_count (int): [10, 100], reset the whole population after global best solution is not improved after restart_count times
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CRO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CRO.OCRO(epoch=1000, pop_size=50, po = 0.4, Fb = 0.9, Fa = 0.1, Fd = 0.1, Pd = 0.5, GCR = 0.1, gamma_min = 0.02, gamma_max = 0.2, n_trials = 5, restart_count = 50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Nguyen, T., Nguyen, T., Nguyen, B.M. and Nguyen, G., 2019. Efficient time-series forecasting using
-    neural network and opposition-based coral reefs optimization. International Journal of Computational
-    Intelligence Systems, 12(2), p.1144.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, po: float = 0.4, Fb: float = 0.9, Fa: float = 0.1, Fd: float = 0.1, Pd: float = 0.5,
                  GCR: float = 0.1, gamma_min: float = 0.02, gamma_max: float = 0.2, n_trials: int = 3, restart_count: int = 20, **kwargs: object) -> None:
@@ -270,22 +173,18 @@ class OCRO(OriginalCRO):
         Args:
             epoch (int): The current iteration
         """
-        ## Broadcast Spawning Brooding
         larvae = self.broadcast_spawning_brooding__()
         self.larvae_setting__(larvae)
-        ## Asexual Reproduction
         num_duplicate = int(len(self.occupied_idx_list) * self.Fa)
         pop_best = [self.pop[idx] for idx in self.occupied_idx_list]
         pop_best = self.get_sorted_and_trimmed_population(pop_best, num_duplicate, self.problem.minmax)
         pop_local_search = self.local_search__(pop_best)
         self.larvae_setting__(pop_local_search)
-        ## Depredation
         if self.generator.random() < self.dyn_Pd:
             num__depredation__ = int(len(self.occupied_idx_list) * self.Fd)
             idx_list_sorted = self.sort_occupied_reef__()
             selected_depredator = idx_list_sorted[-num__depredation__:]
             for idx in selected_depredator:
-                ### Using opposition-based leanring
                 pos_oppo = self.generate_opposition_solution(self.pop[idx], self.g_best)
                 agent = self.generate_agent(pos_oppo)
                 if self.compare_target(agent.target, self.pop[idx].target, self.problem.minmax):

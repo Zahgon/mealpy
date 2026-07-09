@@ -1,56 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 21:18, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalWDO(Optimizer):
-    """
-    The original version of: Wind Driven Optimization (WDO)
-
-    Notes
-        + pop is the set of "air parcel" - "position"
-        + air parcel: is the set of gas atoms. Each atom represents a dimension in position and has its own velocity
-        + pressure represented by fitness value
-        + https://ieeexplore.ieee.org/abstract/document/6407788
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + RT (int): [2, 3, 4], RT coefficient, default = 3
-        + g_c (float): [0.1, 0.5], gravitational constant, default = 0.2
-        + alp (float): [0.3, 0.8], constants in the update equation, default=0.4
-        + c_e (float): [0.1, 0.9], coriolis effect, default=0.4
-        + max_v (float): [0.1, 0.9], maximum allowed speed, default=0.3
-
-    Examples
-    ~~~~~~~~
-
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, WDO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = WDO.OriginalWDO(epoch=1000, pop_size=50, RT = 3, g_c = 0.2, alp = 0.4, c_e = 0.4, max_v = 0.3)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Bayraktar, Z., Komurcu, M., Bossard, J.A. and Werner, D.H., 2013. The wind driven optimization
-    technique and its application in electromagnetics. IEEE transactions on antennas and
-    propagation, 61(5), pp.2745-2757.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, RT: int = 3, g_c: float = 0.2,
                  alp: float = 0.4, c_e: float = 0.4, max_v: float = 0.3, **kwargs: object) -> None:
@@ -92,7 +46,6 @@ class OriginalWDO(Optimizer):
             vel = (1 - self.alp) * self.dyn_list_velocity[idx] - self.g_c * self.pop[idx].solution + \
                   (1 - 1.0 / (idx + 1)) * self.RT * (self.g_best.solution - self.pop[idx].solution) + self.c_e * temp / (idx + 1)
             vel = np.clip(vel, -self.max_v, self.max_v)
-            # Update air parcel positions, check the bound and calculate pressure (fitness)
             self.dyn_list_velocity[idx] = vel
             pos = self.pop[idx].solution + vel
             pos_new = self.correct_solution(pos)

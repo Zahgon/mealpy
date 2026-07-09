@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 19:24, 09/05/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,40 +6,6 @@ from mealpy.utils.target import Target
 
 
 class OriginalCHIO(Optimizer):
-    """
-    The original version of: Coronavirus Herd Immunity Optimization (CHIO)
-
-    Links:
-        1. https://link.springer.com/article/10.1007/s00521-020-05296-6
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + brr (float): [0.05, 0.2], Basic reproduction rate, default=0.15
-        + max_age (int): [5, 20], Maximum infected cases age, default=10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CHIO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CHIO.OriginalCHIO(epoch=1000, pop_size=50, brr = 0.15, max_age = 10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Al-Betar, M.A., Alyasseri, Z.A.A., Awadallah, M.A. et al. Coronavirus herd immunity optimizer (CHIO).
-    Neural Comput & Applic 33, 5011–5042 (2021). https://doi.org/10.1007/s00521-020-05296-6
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, brr: float = 0.15, max_age: int = 10, **kwargs: object) -> None:
         """
@@ -82,7 +44,6 @@ class OriginalCHIO(Optimizer):
                     idx_candidates = np.where(self.immunity_type_list == 1)  # Infected list
                     if idx_candidates[0].size == 0:
                         self.finished = True
-                        # print("Epoch: {}, i: {}, immunity_list: {}".format(epoch, i, self.immunity_type_list))
                         break
                     idx_selected = self.generator.choice(idx_candidates[0])
                     pos_new[j] = self.pop[i].solution[j] + self.generator.uniform() * (self.pop[i].solution[j] - self.pop[idx_selected].solution[j])
@@ -108,12 +69,10 @@ class OriginalCHIO(Optimizer):
             pop_child = self.generate_population(self.pop_size - len(pop_new))
             pop_new = pop_new + pop_child
         for idx in range(0, self.pop_size):
-            # Step 4: Update herd immunity population
             if self.compare_target(pop_new[idx].target, self.pop[idx].target, self.problem.minmax):
                 self.pop[idx] = pop_new[idx].copy()
             else:
                 self.age_list[idx] += 1
-            ## Calculate immunity mean of population
             fit_list = np.array([agent.target.fitness for agent in self.pop])
             delta_fx = np.mean(fit_list)
             if self.compare_fitness(pop_new[idx].target.fitness, delta_fx, self.problem.minmax) and self.immunity_type_list[idx] == 0 and is_corona_list[idx]:
@@ -122,7 +81,6 @@ class OriginalCHIO(Optimizer):
             if self.compare_fitness(delta_fx, pop_new[idx].target.fitness, self.problem.minmax) and (self.immunity_type_list[idx] == 1):
                 self.immunity_type_list[idx] = 2
                 self.age_list[idx] = 0
-            # Step 5: Fatality condition
             if (self.age_list[idx] >= self.max_age) and (self.immunity_type_list[idx] == 1):
                 self.pop[idx] = self.generate_agent()
                 self.immunity_type_list[idx] = 0
@@ -130,32 +88,6 @@ class OriginalCHIO(Optimizer):
 
 
 class DevCHIO(OriginalCHIO):
-    """
-    The developed version of: Coronavirus Herd Immunity Optimization (CHIO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + brr (float): [0.05, 0.2], Basic reproduction rate, default=0.15
-        + max_age (int): [5, 20], Maximum infected cases age, default=10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CHIO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CHIO.DevCHIO(epoch=1000, pop_size=50, brr = 0.15, max_age = 10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, brr: float = 0.15, max_age: int = 10, **kwargs: object) -> None:
         """
@@ -212,12 +144,10 @@ class DevCHIO(OriginalCHIO):
         pop_new = self.update_target_for_population(pop_new)
 
         for idx in range(0, self.pop_size):
-            # Step 4: Update herd immunity population
             if self.compare_target(pop_new[idx].target, self.pop[idx].target, self.problem.minmax):
                 self.pop[idx] = pop_new[idx].copy()
             else:
                 self.age_list[idx] += 1
-            ## Calculate immunity mean of population
             fit_list = np.array([agent.target.fitness for agent in self.pop])
             delta_fx = np.mean(fit_list)
             if self.compare_fitness(pop_new[idx].target.fitness, delta_fx, self.problem.minmax) and (self.immunity_type_list[idx] == 0) and is_corona_list[idx]:
@@ -226,7 +156,6 @@ class DevCHIO(OriginalCHIO):
             if self.compare_fitness(delta_fx, pop_new[idx].target.fitness, self.problem.minmax) and (self.immunity_type_list[idx] == 1):
                 self.immunity_type_list[idx] = 2
                 self.age_list[idx] = 0
-            # Step 5: Fatality condition
             if (self.age_list[idx] >= self.max_age) and (self.immunity_type_list[idx] == 1):
                 self.pop[idx] = self.generate_agent()
                 self.immunity_type_list[idx] = 0

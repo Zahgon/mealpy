@@ -1,45 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 22:46, 26/10/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalARO(Optimizer):
-    """
-    The original version of: Artificial Rabbits Optimization (ARO)
-
-    Links:
-        1. https://doi.org/10.1016/j.engappai.2022.105082
-        2. https://www.mathworks.com/matlabcentral/fileexchange/110250-artificial-rabbits-optimization-aro
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ARO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = ARO.OriginalARO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, L., Cao, Q., Zhang, Z., Mirjalili, S., & Zhao, W. (2022). Artificial rabbits optimization: A new bio-inspired
-    meta-heuristic algorithm for solving engineering optimization problems. Engineering Applications of Artificial Intelligence, 114, 105082.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, **kwargs):
         """
@@ -92,36 +57,6 @@ class OriginalARO(Optimizer):
 
 
 class LARO(Optimizer):
-    """
-    The improved version of:  Lévy flight, and the selective opposition version of the artificial rabbit algorithm (LARO)
-
-    Links:
-        1. https://doi.org/10.3390/sym14112282
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ARO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = ARO.LARO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, Y., Huang, L., Zhong, J., & Hu, G. (2022). LARO: Opposition-based learning boosted
-    artificial rabbits-inspired optimization algorithm with Lévy flight. Symmetry, 14(11), 2282.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, **kwargs):
         """
@@ -172,7 +107,6 @@ class LARO(Optimizer):
         if self.mode in self.AVAILABLE_MODES:
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, minmax=self.problem.minmax)
-        # Selective Opposition (SO) Strategy
         TS = 2 - (2 * epoch / self.epoch)
         for idx in range(0, self.pop_size):
             if self.pop[idx].target.fitness != self.g_best.target.fitness:
@@ -194,37 +128,6 @@ class LARO(Optimizer):
 
 
 class IARO(Optimizer):
-    """
-    The improved version of: Improved Artificial Rabbits Optimization (IARO)
-
-    Links:
-        1. https://doi.org/10.1016/j.engappai.2022.105082
-        2. https://www.mathworks.com/matlabcentral/fileexchange/110250-artificial-rabbits-optimization-aro
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ARO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = ARO.IARO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, L., Cao, Q., Zhang, Z., Mirjalili, S., & Zhao, W. (2022). Artificial rabbits optimization: A new bio-inspired
-    meta-heuristic algorithm for solving engineering optimization problems. Engineering Applications of Artificial Intelligence, 114, 105082.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, **kwargs):
         """

@@ -1,49 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 18:41, 08/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalEHO(Optimizer):
-    """
-    The original version of: Elephant Herding Optimization (EHO)
-
-    Links:
-        1. https://doi.org/10.1109/ISCBI.2015.8
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + alpha (float): [0.3, 0.8], a factor that determines the influence of the best in each clan, default=0.5
-        + beta (float): [0.3, 0.8], a factor that determines the influence of the x_center, default=0.5
-        + n_clans (int): [3, 10], the number of clans, default=5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, EHO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = EHO.OriginalEHO(epoch=1000, pop_size=50, alpha = 0.5, beta = 0.5, n_clans = 5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, G.G., Deb, S. and Coelho, L.D.S., 2015, December. Elephant herding optimization.
-    In 2015 3rd international symposium on computational and business intelligence (ISCBI) (pp. 1-5). IEEE.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, alpha: float = 0.5, beta: float = 0.5, n_clans: int = 5, **kwargs: object) -> None:
         """
@@ -76,7 +37,6 @@ class OriginalEHO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Clan updating operator
         pop_new = []
         for idx in range(0, self.pop_size):
             clan_idx = int(idx / self.n_individuals)
@@ -97,7 +57,6 @@ class OriginalEHO(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
         self.pop_group = self.generate_group_population(self.pop, self.n_clans, self.n_individuals)
-        # Separating operator
         for idx in range(0, self.n_clans):
             self.pop_group[idx] = self.get_sorted_population(self.pop_group[idx], self.problem.minmax)
             self.pop_group[idx][-1] = self.generate_agent()

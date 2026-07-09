@@ -1,28 +1,10 @@
 #!/usr/bin/env python
-# Created by "https://github.com/beratcalik" at 2025
-# -------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalRSA(Optimizer):
-    """
-    The original version of: Reptile Search Algorithm (RSA)
-
-    Links:
-        https://doi.org/10.1016/j.eswa.2021.116158
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + alpha (float): current range from (0., 100.)
-        + beta (float): current range from (0., 100.)
-
-    References
-    ~~~~~~~~~~
-    [1] Abualigah, L., Abd Elaziz, M., Sumari, P., Geem, Z. W., & Gandomi, A. H. (2022).
-        Reptile Search Algorithm (RSA): A nature-inspired meta-heuristic optimizer.
-        Expert Systems with Applications, 191, 116158.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, alpha=0.1, beta=0.1, **kwargs):
         super().__init__(**kwargs)

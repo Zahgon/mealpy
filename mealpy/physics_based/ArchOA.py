@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 16:10, 08/07/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,44 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalArchOA(Optimizer):
-    """
-    The original version of: Archimedes Optimization Algorithm (ArchOA)
-
-    Links:
-        1. https://doi.org/10.1007/s10489-020-01893-z
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (int): factor, default belongs to [1, 2]
-        + c2 (int): factor, Default belongs to [2, 4, 6]
-        + c3 (int): factor, Default belongs to [1, 2]
-        + c4 (float): factor, Default belongs to [0.5, 1]
-        + acc_max (float): acceleration max, Default 0.9
-        + acc_min (float): acceleration min, Default 0.1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ArchOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ArchOA.OriginalArchOA(epoch=1000, pop_size=50, c1 = 2, c2 = 5, c3 = 2, c4 = 0.5, acc_max = 0.9, acc_min = 0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hashim, F.A., Hussain, K., Houssein, E.H., Mabrouk, M.S. and Al-Atabany, W., 2021. Archimedes optimization
-    algorithm: a new metaheuristic algorithm for solving optimization problems. Applied Intelligence, 51(3), pp.1531-1551.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 2, c2: float = 6,
                  c3: float = 2, c4: float = 0.5, acc_max: float = 0.9, acc_min: float = 0.1, **kwargs: object) -> None:
@@ -89,19 +47,13 @@ class OriginalArchOA(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Transfer operator Eq. 8
         tf = np.exp(epoch / self.epoch)
-        ## Density decreasing factor Eq. 9
         ddf = np.exp(1. - epoch / self.epoch) - epoch / self.epoch
         list_acc = []
-        ## Calculate new density, volume and acceleration
         for idx in range(0, self.pop_size):
-            # Update density and volume of each object using Eq. 7
             new_den = self.pop[idx].den + self.generator.uniform() * (self.g_best.den - self.pop[idx].den)
             new_vol = self.pop[idx].vol + self.generator.uniform() * (self.g_best.vol - self.pop[idx].vol)
-            # Exploration phase
             if tf <= 0.5:
-                # Update acceleration using Eq. 10 and normalize acceleration using Eq. 12
                 id_rand = self.generator.choice(list(set(range(0, self.pop_size)) - {idx}))
                 new_acc = (self.pop[id_rand].den + self.pop[id_rand].vol * self.pop[id_rand].acc) / (new_den * new_vol)
             else:
@@ -111,7 +63,6 @@ class OriginalArchOA(Optimizer):
             self.pop[idx].vol = new_vol
         min_acc = np.min(list_acc)
         max_acc = np.max(list_acc)
-        ## Normalize acceleration using Eq. 12
         for idx in range(0, self.pop_size):
             self.pop[idx].acc = self.acc_max * (list_acc[idx] - min_acc) / (max_acc - min_acc + self.EPSILON) + self.acc_min
         pop_new = []

@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 08:58, 16/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 from typing import List, Union, Tuple, Dict
 import random
@@ -23,19 +19,6 @@ import time
 
 
 class Optimizer:
-    """
-    The base class of all algorithms. All methods in this class will be inherited
-
-    Notes
-    ~~~~~
-    + The function solve() is the most important method, trained the model
-    + The parallel (multithreading or multiprocessing) is used in method: generate_population(), update_target_for_population()
-    + The general format of:
-        + population = [agent_1, agent_2, ..., agent_N]
-        + agent = [solution, target]
-        + target = [fitness value, objective_list]
-        + objective_list = [obj_1, obj_2, ..., obj_M]
-    """
 
     EPSILON = 10E-10
     SUPPORTED_MODES = ["process", "thread", "swarm", "single"]
@@ -59,9 +42,6 @@ class Optimizer:
         self.is_parallelizable = True
         self.generator, self.rng = None, None     # random module for numpy and random (python)
 
-    def __set_keyword_arguments(self, kwargs):
-        for key, value in kwargs.items():
-            setattr(self, key, value)
 
     def set_parameters(self, parameters: Union[List, Tuple, Dict]) -> None:
         """
@@ -142,11 +122,9 @@ class Optimizer:
             self.pop = self.generate_population(self.pop_size)
 
     def after_initialization(self) -> None:
-        # The initial population is sorted or not depended on algorithm's strategy
         pop_temp, best, worst = self.get_special_agents(self.pop, n_best=1, n_worst=1, minmax=self.problem.minmax)
         self.g_best, self.g_worst = best[0], worst[0]
         if self.sort_flag: self.pop = pop_temp
-        ## Store initial best and worst solutions
         self.history.store_initial_best_worst(self.g_best, self.g_worst)
 
     def before_main_loop(self):
@@ -240,7 +218,6 @@ class Optimizer:
 
         self.before_main_loop()
 
-        # Check tqdm
         use_tqdm = self.problem.log_to != "console"
         loop = range(1, self.epoch + 1)
         if use_tqdm:
@@ -250,17 +227,14 @@ class Optimizer:
         for epoch in loop:
             time_epoch = time.perf_counter()
 
-            ## Evolve method will be called in child class
             self.evolve(epoch)
 
-            # Update global best solution, the population is sorted or not depended on algorithm's strategy
             pop_temp, self.g_best = self.update_global_best_agent(self.pop)
             if self.sort_flag: self.pop = pop_temp
 
             time_epoch = time.perf_counter() - time_epoch
             self.track_optimize_step(self.pop, epoch, time_epoch)
 
-            # update tqdm postfix để hiển thị fitness
             if use_tqdm:
                 loop.set_postfix({
                     "c_best": f"{self.history.list_current_best[-1].target.fitness:.6f}",
@@ -281,17 +255,14 @@ class Optimizer:
             epoch: current iteration
             runtime: the runtime for current iteration
         """
-        ## Save history data
         if self.problem.save_population:
             self.history.list_population.append(Optimizer.duplicate_pop(pop))
         self.history.list_epoch_time.append(runtime)
         self.history.list_global_best_fit.append(self.history.list_global_best[-1].target.fitness)
         self.history.list_current_best_fit.append(self.history.list_current_best[-1].target.fitness)
-        # Save the exploration and exploitation data for later usage
         pos_matrix = np.array([agent.solution for agent in pop])
         div = np.mean(np.abs(np.median(pos_matrix, axis=0) - pos_matrix), axis=0)
         self.history.list_diversity.append(np.mean(div, axis=0))
-        ## Print epoch
         self.logger.info(f">>>Problem: {self.problem.name}, Epoch: {epoch}, Current best: {self.history.list_current_best[-1].target.fitness}, "
                          f"Global best: {self.history.list_global_best[-1].target.fitness}, Runtime: {runtime:.5f} seconds")
 
@@ -344,13 +315,11 @@ class Optimizer:
         if self.mode == "thread":
             with parallel.ThreadPoolExecutor(self.n_workers) as executor:
                 list_executors = [executor.submit(self.generate_agent) for _ in range(pop_size)]
-                # This method yield the result everytime a thread finished their job (not by order)
                 for f in parallel.as_completed(list_executors):
                     pop.append(f.result())
         elif self.mode == "process":
             with parallel.ProcessPoolExecutor(self.n_workers) as executor:
                 list_executors = [executor.submit(self.generate_agent) for _ in range(pop_size)]
-                # This method yield the result everytime a cpu finished their job (not by order).
                 for f in parallel.as_completed(list_executors):
                     pop.append(f.result())
         else:
@@ -397,13 +366,11 @@ class Optimizer:
         pos_list = [agent.solution for agent in pop]
         if self.mode == "thread":
             with parallel.ThreadPoolExecutor(self.n_workers) as executor:
-                # Return result as original order, not the future object
                 list_results = executor.map(partial(self.get_target, counted=False), pos_list)
                 for idx, target in enumerate(list_results):
                     pop[idx].target = target
         elif self.mode == "process":
             with parallel.ProcessPoolExecutor(self.n_workers) as executor:
-                # Return result as original order, not the future object
                 list_results = executor.map(partial(self.get_target, counted=False), pos_list)
                 for idx, target in enumerate(list_results):
                     pop[idx].target = target
@@ -496,16 +463,7 @@ class Optimizer:
 
     @staticmethod
     def get_worst_agent(pop: List[Agent], minmax: str = "min") -> Agent:
-        """
-        Args:
-            pop: The population of agents
-            minmax: The type of problem
-
-        Returns:
-            The worst agent
-        """
-        pop = Optimizer.get_sorted_population(pop, minmax)
-        return pop[-1].copy()
+        pass
 
     @staticmethod
     def get_special_agents(pop: List[Agent] = None, n_best: int = 3, n_worst: int = 3,
@@ -571,7 +529,6 @@ class Optimizer:
         else:
             return agent_y.copy() if agent_x.target.fitness < agent_y.target.fitness else agent_x.copy()
 
-    ### Survivor Selection
     @staticmethod
     def greedy_selection_population(pop_old: List[Agent] = None, pop_new: List[Agent] = None, minmax: str = "min") -> List[Agent]:
         """
@@ -620,29 +577,24 @@ class Optimizer:
         sorted_pop = self.get_sorted_population(pop, self.problem.minmax)
         c_best, c_worst = sorted_pop[0], sorted_pop[-1]
         if save:
-            ## Save current best
             self.history.list_current_best.append(c_best)
             better = self.get_better_agent(c_best, self.history.list_global_best[-1], self.problem.minmax)
             self.history.list_global_best.append(better)
-            ## Save current worst
             self.history.list_current_worst.append(c_worst)
             worse = self.get_better_agent(c_worst, self.history.list_global_worst[-1], self.problem.minmax, reverse=True)
             self.history.list_global_worst.append(worse)
             return sorted_pop, better
         else:
-            ## Handle current best
             local_better = self.get_better_agent(c_best, self.history.list_current_best[-1], self.problem.minmax)
             self.history.list_current_best[-1] = local_better
             global_better = self.get_better_agent(c_best, self.history.list_global_best[-1], self.problem.minmax)
             self.history.list_global_best[-1] = global_better
-            ## Handle current worst
             local_worst = self.get_better_agent(c_worst, self.history.list_current_worst[-1], self.problem.minmax, reverse=True)
             self.history.list_current_worst[-1] = local_worst
             global_worst = self.get_better_agent(c_worst, self.history.list_global_worst[-1], self.problem.minmax, reverse=True)
             self.history.list_global_worst[-1] = global_worst
             return sorted_pop, global_better
 
-    ## Selection techniques
     def get_index_roulette_wheel_selection(self, list_fitness: np.array):
         """
         This method can handle min/max problem, and negative or positive fitness value.
@@ -710,10 +662,7 @@ class Optimizer:
         Returns:
             float, list, np.ndarray: The step size of Levy-flight trajectory
         """
-        # u and v are two random variables which follow self.generator.normal distribution
-        # sigma_u : standard deviation of u
         sigma_u = np.power(gamma(1. + beta) * np.sin(np.pi * beta / 2) / (gamma((1 + beta) / 2.) * beta * np.power(2., (beta - 1) / 2)), 1. / beta)
-        # sigma_v : standard deviation of v
         sigma_v = 1
         size = 1 if size is None else size
         u = self.generator.normal(0, sigma_u, size)
@@ -757,7 +706,6 @@ class Optimizer:
             pop_group.append([agent.copy() for agent in group])
         return pop_group
 
-    ### Crossover
     def crossover_arithmetic(self, dad_pos=None, mom_pos=None):
         """
         Args:
@@ -772,43 +720,3 @@ class Optimizer:
         w2 = np.multiply(r, mom_pos) + np.multiply((1 - r), dad_pos)
         return w1, w2
 
-    #### Improved techniques can be used in any algorithms: 1
-    ## Based on this paper: An efficient equilibrium optimizer with mutation strategy for numerical optimization (but still different)
-    ## This scheme used after the original and including 4 step:
-    ##  s1: sort population, take p1 = 1/2 best population for next round
-    ##  s2: do the mutation for p1, using greedy method to select the better solution
-    ##  s3: do the search mechanism for p1 (based on global best solution and the updated p1 above), to make p2 population
-    ##  s4: construct the new population for next generation
-    def improved_ms(self, pop=None, g_best=None):  ## m: mutation, s: search
-        pop_len = int(len(pop) / 2)
-        ## Sort the updated population based on fitness
-        pop = sorted(pop, key=lambda agent: agent.target.fitness)
-        pop_s1, pop_s2 = pop[:pop_len], pop[pop_len:]
-
-        ## Mutation scheme
-        pop_new = []
-        for idx in range(0, pop_len):
-            agent = pop_s1[idx].copy()
-            pos_new = pop_s1[idx].solution * (1 + self.generator.normal(0, 1, self.problem.n_dims))
-            agent.solution = self.correct_solution(pos_new)
-            pop_new.append(agent)
-        pop_new = self.update_target_for_population(pop_new)
-        pop_s1 = self.greedy_selection_population(pop_s1, pop_new, self.problem.minmax)  ## Greedy method --> improved exploitation
-
-        ## Search Mechanism
-        pos_s1_list = [agent.solution for agent in pop_s1]
-        pos_s1_mean = np.mean(pos_s1_list, axis=0)
-        pop_new = []
-        for idx in range(0, pop_len):
-            agent = pop_s2[idx].copy()
-            pos_new = (g_best.solution - pos_s1_mean) - self.generator.random() * \
-                      (self.problem.lb + self.generator.random() * (self.problem.ub - self.problem.lb))
-            agent.solution = self.correct_solution(pos_new)
-            pop_new.append(agent)
-        ## Keep the diversity of populatoin and still improved the exploration
-        pop_s2 = self.update_target_for_population(pop_new)
-        pop_s2 = self.greedy_selection_population(pop_s2, pop_new, self.problem.minmax)
-
-        ## Construct a new population
-        pop = pop_s1 + pop_s2
-        return pop

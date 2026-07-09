@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:22, 11/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,44 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalMA(Optimizer):
-    """
-    The original version of: Memetic Algorithm (MA)
-
-    Links:
-        1. https://www.cleveralgorithms.com/nature-inspired/physical/memetic_algorithm.html
-        2. https://github.com/clever-algorithms/CleverAlgorithms
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pc (float): [0.7, 0.95], cross-over probability, default = 0.85
-        + pm (float): [0.05, 0.3], mutation probability, default = 0.15
-        + p_local (float): [0.3, 0.7], Probability of local search for each agent, default=0.5
-        + max_local_gens (int): [5, 25], number of local search agent will be created during local search mechanism, default=10
-        + bits_per_param (int): [2, 4, 8, 16], number of bits to decode a real number to 0-1 bitstring, default=4
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = MA.OriginalMA(epoch=1000, pop_size=50, pc = 0.85, pm = 0.15, p_local = 0.5, max_local_gens = 10, bits_per_param = 4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Moscato, P., 1989. On evolution, search, optimization, genetic algorithms and martial arts:
-    Towards memetic algorithms. Caltech concurrent computation program, C3P Report, 826, p.1989.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pc: float = 0.85, pm: float = 0.15,
                  p_local: float = 0.5, max_local_gens: int = 10, bits_per_param: int = 4, **kwargs: object) -> None:
@@ -136,17 +94,6 @@ class OriginalMA(Optimizer):
         best = self.get_best_agent(list_local, self.problem.minmax)
         return best
 
-    def create_child__(self, idx, pop_copy):
-        ancient = pop_copy[idx + 1] if idx % 2 == 0 else pop_copy[idx - 1]
-        if idx == self.pop_size - 1:
-            ancient = pop_copy[0]
-        bitstring_new = self.crossover__(pop_copy[idx].bitstring, ancient.bitstring)
-        bitstring_new = self.point_mutation__(bitstring_new)
-        pos_new = self.decode__(bitstring_new)
-        pos_new = self.correct_solution(pos_new)
-        agent = self.generate_agent(pos_new)
-        agent.bitstring = bitstring_new
-        return agent
 
     def evolve(self, epoch):
         """
@@ -155,7 +102,6 @@ class OriginalMA(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Binary tournament
         children = []
         for idx in range(0, self.pop_size):
             idx_offspring = self.get_index_kway_tournament_selection(self.pop, k_way=2, output=1)[0]
@@ -175,7 +121,6 @@ class OriginalMA(Optimizer):
             if self.mode not in self.AVAILABLE_MODES:
                 pop[-1].target = self.get_target(pos_new)
         self.pop = self.update_target_for_population(pop)
-        # Searching in local
         for idx in range(0, self.pop_size):
             if self.generator.random() < self.p_local:
                 self.pop[idx] = self.bits_climber__(pop[idx])

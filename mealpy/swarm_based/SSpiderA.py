@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 11:59, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from scipy.spatial.distance import cdist
@@ -11,43 +7,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalSSpiderA(Optimizer):
-    """
-    The developed version of: Social Spider Algorithm (OriginalSSpiderA)
-
-    Notes:
-        + The version of the algorithm available on the GitHub repository has a slow convergence rate.
-        + Changes the idea of intensity, which one has better intensity, others will move toward to it
-        + https://doi.org/10.1016/j.asoc.2015.02.014
-        + https://github.com/James-Yu/SocialSpiderAlgorithm  (Modified this version)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + r_a (float): the rate of vibration attenuation when propagating over the spider web, default=1.0
-        + p_c (float): controls the probability of the spiders changing their dimension mask in the random walk step, default=0.7
-        + p_m (float): the probability of each value in a dimension mask to be one, default=0.1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SSpiderA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SSpiderA.OriginalSSpiderA(epoch=1000, pop_size=50, r_a = 1.0, p_c = 0.7, p_m = 0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] James, J.Q. and Li, V.O., 2015. A social spider algorithm for global optimization. Applied soft computing, 30, pp.614-627.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, r_a: float = 1.0, p_c: float = 0.7, p_m: float = 0.1, **kwargs: object) -> None:
         """
         Args:
@@ -119,7 +78,6 @@ class OriginalSSpiderA(Optimizer):
             if self.generator.uniform() > self.p_c:  ## changing mask
                 agent.mask = np.where(self.generator.uniform(0, 1, self.problem.n_dims) < self.p_m, 0, 1)
             pos_new = np.where(self.pop[idx].mask == 0, self.pop[idx].target_solution, self.pop[self.generator.integers(0, self.pop_size)].solution)
-            ## Perform random walk
             pos_new = self.pop[idx].solution + self.generator.normal() * (self.pop[idx].solution - self.pop[idx].local_vector) + \
                       (pos_new - self.pop[idx].solution) * self.generator.normal()
             agent.solution = self.correct_solution(pos_new)

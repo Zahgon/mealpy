@@ -1,57 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 12:51, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalWHO(Optimizer):
-    """
-    The original version of: Wildebeest Herd Optimization (WHO)
-
-    Links:
-        1. https://doi.org/10.3233/JIFS-190495
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + n_explore_step (int): [2, 10] -> better [2, 4], number of exploration step
-        + n_exploit_step (int): [2, 10] -> better [2, 4], number of exploitation step
-        + eta (float): (0, 1.0) -> better [0.05, 0.5], learning rate
-        + p_hi (float): (0, 1.0) -> better [0.7, 0.95], the probability of wildebeest move to another position based on herd instinct
-        + local_alpha (float): (0, 3.0) -> better [0.5, 0.9], control local movement (alpha 1)
-        + local_beta (float): (0, 3.0) -> better [0.1, 0.5], control local movement (beta 1)
-        + global_alpha (float): (0, 3.0) -> better [0.1, 0.5], control global movement (alpha 2)
-        + global_beta (float): (0, 3.0), control global movement (beta 2)
-        + delta_w (float): (0.5, 5.0) -> better [1.0, 2.0], dist to worst
-        + delta_c (float): (0.5, 5.0) -> better [1.0, 2.0], dist to best
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, WHO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = WHO.OriginalWHO(epoch=1000, pop_size=50, n_explore_step = 3, n_exploit_step = 3, eta = 0.15, p_hi = 0.9,
-    >>>                         local_alpha=0.9, local_beta=0.3, global_alpha=0.2, global_beta=0.8, delta_w=2.0, delta_c=2.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Amali, D. and Dinakaran, M., 2019. Wildebeest herd optimization: a new global optimization algorithm inspired
-    by wildebeest herding behaviour. Journal of Intelligent & Fuzzy Systems, 37(6), pp.8063-8076.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, n_explore_step=3, n_exploit_step=3, eta=0.15, p_hi=0.9,
                  local_alpha=0.9, local_beta=0.3, global_alpha=0.2, global_beta=0.8, delta_w=2.0, delta_c=2.0, **kwargs):
@@ -94,10 +47,8 @@ class OriginalWHO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Begin the Wildebeest Herd Optimization process
         pop_new = []
         for idx in range(0, self.pop_size):
-            ### 1. Local movement (Milling behaviour)
             local_list = []
             for j in range(0, self.n_explore_step):
                 temp = self.pop[idx].solution + self.eta * self.generator.uniform() * self.generator.uniform(self.problem.lb, self.problem.ub)
@@ -119,7 +70,6 @@ class OriginalWHO(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
         for idx in range(0, self.pop_size):
-            ### 2. Herd instinct
             idr = self.generator.choice(range(0, self.pop_size))
             if self.compare_target(self.pop[idr].target, self.pop[idx].target, self.problem.minmax) and self.generator.random() < self.p_hi:
                 temp = self.global_alpha * self.pop[idx].solution + self.global_beta * self.pop[idr].solution
@@ -134,7 +84,6 @@ class OriginalWHO(Optimizer):
         for idx in range(0, self.pop_size):
             dist_to_worst = np.linalg.norm(self.pop[idx].solution - g_worst.solution)
             dist_to_best = np.linalg.norm(self.pop[idx].solution - g_best.solution)
-            ### 3. Starvation avoidance
             if dist_to_worst < self.delta_w:
                 temp = self.pop[idx].solution + self.generator.uniform() * (self.problem.ub - self.problem.lb) * \
                        self.generator.uniform(self.problem.lb, self.problem.ub)
@@ -144,7 +93,6 @@ class OriginalWHO(Optimizer):
                 if self.mode not in self.AVAILABLE_MODES:
                     agent.target = self.get_target(pos_new)
                     self.pop[idx] = self.get_better_agent(agent, self.pop[idx], self.problem.minmax)
-            ### 4. Population pressure
             if 1.0 < dist_to_best and dist_to_best < self.delta_c:
                 temp = g_best.solution + self.eta * self.generator.uniform(self.problem.lb, self.problem.ub)
                 pos_new = self.correct_solution(temp)
@@ -153,7 +101,6 @@ class OriginalWHO(Optimizer):
                 if self.mode not in self.AVAILABLE_MODES:
                     agent.target = self.get_target(pos_new)
                     self.pop[idx] = self.get_better_agent(agent, self.pop[idx], self.problem.minmax)
-            ### 5. Herd social memory
             for jdx in range(0, self.n_exploit_step):
                 temp = g_best.solution + 0.1 * self.generator.uniform(self.problem.lb, self.problem.ub)
                 pos_new = self.correct_solution(temp)

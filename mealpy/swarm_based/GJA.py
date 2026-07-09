@@ -1,58 +1,10 @@
 #!/usr/bin/env python
-# Created by "Mehmet Ali Topkara" at 09:00, 09/12/2025 ---%
-#       Email: mehmetalitopkara080@gmail.com              %
-#       Github: https://github.com/MAliTopkara            %
-# --------------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalGJA(Optimizer):
-    """
-    The original version of: Gekko Japonicus Algorithm (GJA)
-
-    Links:
-        1. https://doi.org/10.1007/s42235-025-00805-6
-        2. https://github.com/zhy1109/Gekko-japonicusalgorithm
-
-    The algorithm draws inspiration from the predation strategies and survival behaviors
-    of the Gekko japonicus (Japanese gecko). It simulates various biological behaviors including:
-        - Hybrid locomotion patterns (Levy flight + Gaussian perturbation)
-        - Directional olfactory guidance
-        - Implicit group advantage tendencies
-        - Tail autotomy mechanism for escaping local optima
-        - Historical memory injection for maintaining diversity
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + beta_start (float): [1.0, 1.5], starting value for beta parameter, default=1.2
-        + beta_end (float): [0.1, 0.5], ending value for beta parameter, default=0.3
-        + alpha_ratio (float): [0.4, 0.8], ratio to calculate alpha from beta, default=0.6
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, GJA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-100.,) * 30, ub=(100.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = GJA.OriginalGJA(epoch=1000, pop_size=30)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Zhang, K., Zhao, H., Li, X., Fu, C. and Jin, J., 2025. Gekko Japonicus Algorithm: A Novel
-        Nature-inspired Algorithm for Engineering Problems and Path Planning. Journal of Bionic Engineering.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, beta_start: float = 1.2,
                  beta_end: float = 0.3, alpha_ratio: float = 0.6, **kwargs: object) -> None:
@@ -72,7 +24,6 @@ class OriginalGJA(Optimizer):
         self.range_bound = self.problem.ub - self.problem.lb
 
     def evolve(self, epoch: int):
-        # Equation (4)
         t_ratio = epoch / self.epoch
         beta = self.beta_start - ((self.beta_start - self.beta_end) * ((np.cosh(t_ratio * 5) - 1) / (np.cosh(5) - 1)))
         alpha = beta * self.alpha_ratio
@@ -87,25 +38,21 @@ class OriginalGJA(Optimizer):
 
         pop_new = []
         for idx in range(self.pop_size):
-            # Stage 1
             if self.generator.random() < 0.5:
                 step = self.get_levy_flight_step(beta=beta, multiplier=alpha, size=self.problem.n_dims, case=-1)
             else:
                 step = self.generator.normal(0, 1, self.problem.n_dims) * alpha * self.range_bound/np.sqrt(epoch)
             pos_new = self.pop[idx].solution + step
 
-            # Stage 2
             if epoch % 3 == 0:
                 dir_factor = np.sign(self.g_best.solution - pos_new)
                 pos_new += (0.3 * self.generator.random(self.problem.n_dims) * dir_factor * self.range_bound)
 
-            # Stage 3
             scent_idx = int(np.ceil(self.generator.random() ** 2 * self.pop_size)) - 1
             scent_idx = np.clip(scent_idx, 0, self.pop_size - 1)
             scent_source = self.pop[sorted_idx[scent_idx]].solution
             pos_new += 0.5 * decay_value * (scent_source - pos_new)
 
-            # Stage 4
             dist_to_best = np.linalg.norm(pos_new - self.g_best.solution)
             dist_threshold = 0.1 * np.linalg.norm(self.range_bound)
 
@@ -128,7 +75,6 @@ class OriginalGJA(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
 
-        # Stage 5
         if epoch % 5 == 0:
             if self.problem.minmax == "min":
                 top5_idx = np.argsort(fitness_values)[:5]

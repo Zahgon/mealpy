@@ -1,12 +1,7 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 23:20, 17/07/2025 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 
 class FuzzySystem:
-    """Fuzzy System for hierarchical pyramid weights"""
 
     def __init__(self, pyramid_type='increase'):
         """
@@ -33,7 +28,6 @@ class FuzzySystem:
 
     def defuzzify_centroid(self, membership_values):
         """Defuzzification using centroid method"""
-        # Triangular membership functions for output (0-100)
         low_center = 25
         medium_center = 50
         high_center = 75
@@ -54,7 +48,6 @@ class FuzzySystem:
         input_membership = self.fuzzify_iterations(iteration_percent)
 
         if self.pyramid_type == 'increase':
-            # Rules for increase pyramid
             alpha_membership = {
                 'low': input_membership['low'],
                 'medium': max(input_membership['medium'], input_membership['low']),
@@ -71,7 +64,6 @@ class FuzzySystem:
                 'high': 0
             }
         else:  # decrease
-            # Rules for decrease pyramid
             alpha_membership = {
                 'low': input_membership['high'],
                 'medium': max(input_membership['medium'], input_membership['high']),

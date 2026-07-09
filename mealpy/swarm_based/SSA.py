@@ -1,50 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:22, 29/05/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class DevSSA(Optimizer):
-    """
-    The developed version: Sparrow Search Algorithm (SSA)
-
-    Notes:
-        + First, the population is sorted to find g-best and g-worst
-        + In Eq. 4, the self.generator.normal() gaussian distribution is used instead of A+ and L
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + ST (float): ST in [0.5, 1.0], safety threshold value, default = 0.8
-        + PD (float): number of producers (percentage), default = 0.2
-        + SD (float): number of sparrows who perceive the danger, default = 0.1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SSA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SSA.DevSSA(epoch=1000, pop_size=50, ST = 0.8, PD = 0.2, SD = 0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Xue, J. and Shen, B., 2020. A novel swarm intelligence optimization approach:
-    sparrow search algorithm. Systems Science & Control Engineering, 8(1), pp.22-34.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, ST: float = 0.8, PD: float = 0.2, SD: float = 0.1, **kwargs: object) -> None:
         """
         Args:
@@ -80,7 +40,6 @@ class DevSSA(Optimizer):
         r2 = self.generator.uniform()  # R2 in [0, 1], the alarm value, random value
         pop_new = []
         for idx in range(0, self.pop_size):
-            # Using equation (3) update the sparrow’s location;
             if idx < self.n1:
                 if r2 < self.ST:
                     des = epoch / (self.generator.uniform() * self.epoch + self.EPSILON)
@@ -90,7 +49,6 @@ class DevSSA(Optimizer):
                 else:
                     x_new = self.pop[idx].solution + self.generator.normal() * np.ones(self.problem.n_dims)
             else:
-                # Using equation (4) update the sparrow’s location;
                 _, (g_best, ), (g_worst, ) = self.get_special_agents(self.pop, n_best=1, n_worst=1, minmax=self.problem.minmax)
                 if idx > int(self.pop_size / 2):
                     x_new = self.generator.normal() * np.exp((g_worst.solution - self.pop[idx].solution) / (idx + 1) ** 2)
@@ -110,7 +68,6 @@ class DevSSA(Optimizer):
         pop2 = [agent.copy() for agent in self.pop[self.n2:]]
         child = []
         for idx in range(0, len(pop2)):
-            #  Using equation (5) update the sparrow’s location;
             if self.compare_target(self.pop[idx].target, g_best.target, self.problem.minmax):
                 x_new = pop2[idx].solution + self.generator.uniform(-1, 1) * (np.abs(pop2[idx].solution - g_worst.solution) /
                         (pop2[idx].target.fitness - g_worst.target.fitness + self.EPSILON))
@@ -129,42 +86,6 @@ class DevSSA(Optimizer):
 
 
 class OriginalSSA(DevSSA):
-    """
-    The original version of: Sparrow Search Algorithm (SSA)
-
-    Notes:
-        + The paper contains some unclear equations and symbol
-        + https://doi.org/10.1080/21642583.2019.1708830
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + ST (float): ST in [0.5, 1.0], safety threshold value, default = 0.8
-        + PD (float): number of producers (percentage), default = 0.2
-        + SD (float): number of sparrows who perceive the danger, default = 0.1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SSA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SSA.OriginalSSA(epoch=1000, pop_size=50, ST = 0.8, PD = 0.2, SD = 0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Xue, J. and Shen, B., 2020. A novel swarm intelligence optimization approach:
-    sparrow search algorithm. Systems Science & Control Engineering, 8(1), pp.22-34.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, ST: float = 0.8, PD: float = 0.2, SD: float = 0.1, **kwargs: object) -> None:
         """
         Args:
@@ -186,7 +107,6 @@ class OriginalSSA(DevSSA):
         r2 = self.generator.uniform()  # R2 in [0, 1], the alarm value, random value
         pop_new = []
         for idx in range(0, self.pop_size):
-            # Using equation (3) update the sparrow’s location;
             if idx < self.n1:
                 if r2 < self.ST:
                     des = (idx + 1) / (self.generator.uniform() * self.epoch + self.EPSILON)
@@ -196,7 +116,6 @@ class OriginalSSA(DevSSA):
                 else:
                     x_new = self.pop[idx].solution + self.generator.normal() * np.ones(self.problem.n_dims)
             else:
-                # Using equation (4) update the sparrow’s location;
                 _, x_p, worst = self.get_special_agents(self.pop, n_best=1, n_worst=1, minmax=self.problem.minmax)
                 g_best, g_worst = x_p[0], worst[0]
                 if idx > int(self.pop_size / 2):
@@ -220,7 +139,6 @@ class OriginalSSA(DevSSA):
         pop2 = [agent.copy() for agent in self.pop[self.n2:]]
         child = []
         for idx in range(0, len(pop2)):
-            #  Using equation (5) update the sparrow’s location;
             if self.compare_target(self.pop[idx].target, g_best.target, self.problem.minmax):
                 x_new = pop2[idx].solution + self.generator.uniform(-1, 1) * (np.abs(pop2[idx].solution - g_worst.solution) /
                     (pop2[idx].target.fitness - g_worst.target.fitness + self.EPSILON))

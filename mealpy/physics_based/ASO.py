@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 07:03, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,41 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalASO(Optimizer):
-    """
-    The original version of: Atom Search Optimization (ASO)
-
-    Links:
-        1. https://doi.org/10.1016/j.knosys.2018.08.030
-        2. https://www.mathworks.com/matlabcentral/fileexchange/67011-atom-search-optimization-aso-algorithm
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + alpha (int): Depth weight, default = 10, depend on the problem
-        + beta (float): Multiplier weight, default = 0.2
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ASO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ASO.OriginalASO(epoch=1000, pop_size=50, alpha = 50, beta = 0.2)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Zhao, W., Wang, L. and Zhang, Z., 2019. Atom search optimization and its application to solve a
-    hydrogeologic parameter estimation problem. Knowledge-Based Systems, 163, pp.283-304.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, alpha: int = 10, beta: float = 0.2, **kwargs: object) -> None:
         """
@@ -84,7 +45,6 @@ class OriginalASO(Optimizer):
 
     def find_LJ_potential__(self, iteration, average_dist, radius):
         c = (1 - iteration / self.epoch) ** 3
-        # g0 = 1.1, u = 2.4
         rsmin = 1.1 + 0.1 * np.sin(iteration / self.epoch * np.pi / 2)
         rsmax = 1.24
         if radius / average_dist < rsmin:
@@ -112,12 +72,10 @@ class OriginalASO(Optimizer):
             dist_average = np.linalg.norm(pop[idx].solution - mk_average)
             temp = np.zeros((self.problem.n_dims))
             for atom in k_best_pop:
-                # calculate LJ-potential
                 radius = np.linalg.norm(pop[idx].solution - atom.solution)
                 potential = self.find_LJ_potential__(iteration, dist_average, radius)
                 temp += potential * self.generator.uniform(0, 1, self.problem.n_dims) * ((atom.solution - pop[idx].solution) / (radius + eps))
             temp = self.alpha * temp + self.beta * (g_best.solution - pop[idx].solution)
-            # calculate acceleration
             acc = G * temp / pop[idx].mass
             acc_list[idx] = acc
         return acc_list
@@ -129,15 +87,12 @@ class OriginalASO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Calculate acceleration.
         atom_acc_list = self.acceleration__(self.pop, self.g_best, iteration=epoch)
-        # Update velocity based on random dimensions and position of global best
         pop_new = []
         for idx in range(0, self.pop_size):
             agent = self.pop[idx].copy()
             velocity = self.generator.random(self.problem.n_dims) * self.pop[idx].velocity + atom_acc_list[idx]
             pos_new = self.pop[idx].solution + velocity
-            # Relocate atom out of range
             pos_new = self.correct_solution(pos_new)
             agent.solution = pos_new
             pop_new.append(agent)

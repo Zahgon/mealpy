@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 22:21, 06/09/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 from typing import Union, List, Tuple
 import pandas as pd
@@ -16,70 +12,6 @@ import os
 
 
 class Multitask:
-    """Multitask utility class.
-
-    This feature enables the execution of multiple algorithms across multiple problems and trials.
-    Additionally, it allows for exporting results in various formats such as Pandas DataFrame, JSON, and CSV.
-
-    Args:
-        algorithms (list, tuple): List of algorithms to run
-        problems (list, tuple): List of problems to run
-        terminations (list, tuple): List of terminations to apply on algorithm/problem
-        modes (list, tuple): List of modes to apply on algorithm/problem
-        n_workers (int): Number of workers (threads or processes) to apply on algorithm/problem. Only effect when `mode` is `thread` or `process`.
-
-    Examples
-    --------
-    >>> ## Import libraries
-    >>> from opfunu.cec_based.cec2017 import F52017, F102017, F292017
-    >>> from mealpy import FloatVar
-    >>> from mealpy import BBO, DE
-    >>> from mealpy import Multitask
-
-    >>> ## Define your own problems
-    >>> f1 = F52017(30, f_bias=0)
-    >>> f2 = F102017(30, f_bias=0)
-    >>> f3 = F292017(30, f_bias=0)
-    >>> p1 = {
-    >>>     "bounds": FloatVar(lb=f1.lb, ub=f1.ub),
-    >>>     "obj_func": f1.evaluate,
-    >>>     "minmax": "min",
-    >>>     "name": "F5",
-    >>>     "log_to": "console",
-    >>> }
-    >>> p2 = {
-    >>>     "bounds": FloatVar(lb=f2.lb, ub=f2.ub),
-    >>>     "obj_func": f2.evaluate,
-    >>>     "minmax": "min",
-    >>>     "name": "F10",
-    >>>     "log_to": "console",
-    >>> }
-    >>> p3 = {
-    >>>     "bounds": FloatVar(lb=f3.lb, ub=f3.ub),
-    >>>     "obj_func": f3.evaluate,
-    >>>     "minmax": "min",
-    >>>     "name": "F29",
-    >>>     "log_to": "console",
-    >>> }
-
-    >>> ## Define optimizers
-    >>> optimizer1 = BBO.DevBBO(epoch=10000, pop_size=50)
-    >>> optimizer2 = BBO.OriginalBBO(epoch=10000, pop_size=50)
-    >>> optimizer3 = DE.OriginalDE(epoch=10000, pop_size=50)
-    >>> optimizer4 = DE.SAP_DE(epoch=10000, pop_size=50)
-
-    >>> ## Define termination if needed
-    >>> term = {
-    >>>     "max_fe": 30000
-    >>> }
-
-    >>> ## Define and run Multitask
-    >>> if __name__ == "__main__":
-    >>>     multitask = Multitask(algorithms=(optimizer1, optimizer2, optimizer3, optimizer4), problems=(p1, p2, p3), terminations=(term, ), modes=("thread", ), n_workers=4)
-    >>>     # default modes = "single", default termination = epoch (as defined in problem dictionary)
-    >>>     multitask.execute(n_trials=5, n_jobs=None, save_path="history", save_as="csv", save_convergence=True, verbose=False)
-    >>>     # multitask.execute(n_trials=5, save_path="history", save_as="csv", save_convergence=True, verbose=False)
-    """
     def __init__(self, algorithms: Union[List, Tuple] = None, problems: Union[List, Tuple] = None,
                  terminations: Union[List, Tuple] = None, modes: Union[List, Tuple] = None, n_workers: int = None, **kwargs: object) -> None:
         self.__set_keyword_arguments(kwargs)
@@ -92,39 +24,10 @@ class Multitask:
         self.modes = self.check_input("modes", modes, "str (thread, process, single, swarm)")
         self.n_workers = n_workers
 
-    def check_input(self, name=None, values=None, kind=None):
-        if values is None:
-            return None
-        elif type(values) in (list, tuple):
-            if len(values) == 1:
-                values_final = [[deepcopy(values[0]) for _ in range(0, self.m_problems)] for _ in range(0, self.n_algorithms)]
-            elif len(values) == self.n_algorithms:
-                values_final = [deepcopy(values[idx] for _ in range(0, self.m_problems)) for idx in range(0, self.n_algorithms)]
-            elif len(values) == self.m_problems:
-                values_final = [deepcopy(values) for _ in range(0, self.n_algorithms)]
-            elif len(values) == (self.n_algorithms * self.m_problems):
-                values_final = values
-            else:
-                raise ValueError(f"{name} should be list of {kind} instances with size (1) or (n) or (m) or (n*m), n: #algorithms, m: #problems.")
-            return values_final
-        else:
-            raise ValueError(f"{name} should be list of {kind} instances.")
 
-    def __set_keyword_arguments(self, kwargs):
-        for key, value in kwargs.items():
-            setattr(self, key, value)
 
-    @staticmethod
-    def export_to_dataframe(result: pd.DataFrame, save_path: str):
-        result.to_pickle(f"{save_path}.pkl")
 
-    @staticmethod
-    def export_to_json(result: pd.DataFrame, save_path: str):
-        result.to_json(f"{save_path}.json")
 
-    @staticmethod
-    def export_to_csv(result: pd.DataFrame, save_path: str):
-        result.to_csv(f"{save_path}.csv", header=True, index=False)
 
     def __run__(self, id_trial, optimizer, problem, termination=None, mode="single"):
         g_best = optimizer.solve(problem, mode=mode, termination=termination, n_workers=self.n_workers)
@@ -156,7 +59,6 @@ class Multitask:
         if (n_jobs is not None) and (n_jobs >= 1):
             n_processors = self.validator.check_int("n_jobs", n_jobs, [2, min(61, os.cpu_count() - 1)])
 
-        ## Get export function
         save_as = self.validator.check_str("save_as", save_as, ["csv", "json", "dataframe"])
         export_function = getattr(self, f"export_to_{save_as}")
 
@@ -165,7 +67,6 @@ class Multitask:
                 print(f"Model: {id_optimizer+1} is not an instance of Optimizer class.")
                 continue
 
-            ## Check parent directories
             path_best_fit = f"{save_path}/best_fit"
             path_convergence = f"{save_path}/convergence/{optimizer.get_name()}"
             Path(path_best_fit).mkdir(parents=True, exist_ok=True)

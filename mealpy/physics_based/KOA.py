@@ -1,28 +1,10 @@
 #!/usr/bin/env python
-# Created by "https://github.com/elifgungen" in 2026
-# -------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalKOA(Optimizer):
-    """
-    The original version of: Kepler Optimization Algorithm (KOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.knosys.2023.110454
-
-    Notes (parameters):
-        1. tc (int): range [1, 1000] cycle parameter (Tc in the paper), default=3
-        2. lamda (float): range (0., 1000.0) decay factor (lambda in the paper), default=15
-        3. mu0 (float): range (0., 10.) initial mass parameter (M0 in the paper), default=0.1
-
-    References
-    ~~~~~~~~~~
-    [1] Abdel-Basset, Mohamed, et al. "Kepler optimization algorithm: A new metaheuristic algorithm
-    inspired by Kepler’s laws of planetary motion." Knowledge-based systems 268 (2023): 110454.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 25, tc: int = 3,
                  lamda: float = 15, mu0: float = 0.1, **kwargs: object) -> None:
@@ -44,7 +26,6 @@ class OriginalKOA(Optimizer):
         self.sort_flag = False
 
     def initialize_variables(self):
-        # Orbital eccentricity (Eq. 4) and orbital period (Eq. 5)
         self.orbital = self.generator.random(self.pop_size)
         self.period = np.abs(self.generator.standard_normal(self.pop_size))
         self.velocities = np.zeros((self.pop_size, self.problem.n_dims))
@@ -63,19 +44,14 @@ class OriginalKOA(Optimizer):
         positions = np.array([agent.solution for agent in self.pop])
         fits = np.array([agent.target.fitness for agent in self.pop])
 
-        # Sun (best-so-far solution)
         sun_pos = self.g_best.solution.copy()
         sun_score = self.g_best.target.fitness
 
-        # Worst fitness in the current population (Eq. 11)
         worst_fitness = np.max(fits) if self.problem.minmax == "min" else np.min(fits)
-        # Mass parameter (Eq. 12)
         M = self.mu0 * np.exp(-self.lamda * (t_base / t_max))
 
-        # Distance between Sun and planets (Eq. 7)
         R = np.linalg.norm(sun_pos - positions, axis=1)
 
-        # Mass of Sun and planets (Eq. 8, Eq. 9)
         fit_deltas = fits - worst_fitness
         sum_fit = np.sum(fit_deltas)
         if np.isclose(sum_fit, 0.0):
@@ -83,7 +59,6 @@ class OriginalKOA(Optimizer):
         MS = self.generator.random(self.pop_size) * (sun_score - worst_fitness) / sum_fit
         m = fit_deltas / sum_fit
 
-        # Normalization (Eq. 24)
         r_range = np.ptp(R)
         ms_range = np.ptp(MS)
         m_range = np.ptp(m)
@@ -91,10 +66,8 @@ class OriginalKOA(Optimizer):
         MSnorm = (MS - np.min(MS)) / (ms_range + eps)
         Mnorm = (m - np.min(m)) / (m_range + eps)
 
-        # Gravitational force (Eq. 6)
         Fg = self.orbital * M * ((MSnorm * Mnorm) / (Rnorm ** 2 + eps)) + self.generator.random(self.pop_size)
 
-        # Semi-major axis (Eq. 23)
         mass_term = M * (MS + m) / (4 * np.pi * np.pi)
         a1 = self.generator.random(self.pop_size) * np.cbrt(self.period ** 2 * mass_term)
 
@@ -113,13 +86,11 @@ class OriginalKOA(Optimizer):
             pos_old = positions[idx].copy()
 
             if self.generator.random() < self.generator.random():
-                # Adaptive distance update (Eq. 27, Eq. 26)
                 h = 1.0 / np.exp(n * self.generator.standard_normal())  # Eq. 27
                 Xm = (positions[b] + sun_pos + pos_old) / 3.0
                 mask = U1.astype(float)
                 pos_new = pos_old * mask + (Xm + h * (Xm - positions[a])) * (1.0 - mask)  # Eq. 26
             else:
-                # Velocity and movement update (Eq. 13-20, Eq. 25)
                 f_dir = 1.0 if self.generator.random() < 0.5 else -1.0  # Eq. 18
                 L = np.sqrt(M * (MS[idx] + m[idx]) * np.abs((2.0 / (R[idx] + eps)) - (1.0 / (a1[idx] + eps))))  # Eq. 15
                 U = rd > self.generator.random(self.problem.n_dims)
@@ -143,10 +114,8 @@ class OriginalKOA(Optimizer):
                 f_dir = 1.0 if self.generator.random() < 0.5 else -1.0  # Eq. 18
                 pos_new = (pos_old + V * f_dir) + (Fg[idx] + np.abs(self.generator.standard_normal())) * U * (sun_pos - pos_old)  # Eq. 25
                 self.velocities[idx] = V
-            # Boundary handling
             pos_new = self.correct_solution(pos_new)
 
-            # Elitism (Eq. 30)
             agent = self.generate_empty_agent(pos_new)
             pop_new.append(agent)
             if self.mode not in self.AVAILABLE_MODES:

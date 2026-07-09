@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:01, 16/11/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,36 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalFOA(Optimizer):
-    """
-    The original version of: Fruit-fly Optimization Algorithm (FOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.knosys.2011.07.001
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, FOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = FOA.OriginalFOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Pan, W.T., 2012. A new fruit fly optimization algorithm: taking the financial distress model
-    as an example. Knowledge-Based Systems, 26, pp.69-74.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -85,33 +51,6 @@ class OriginalFOA(Optimizer):
 
 
 class DevFOA(OriginalFOA):
-    """
-    The developed version: Fruit-fly Optimization Algorithm (FOA)
-
-    Notes:
-        + The fitness function (small function) is changed by taking the distance each 2 adjacent dimensions
-        + Update the position if only new generated solution is better
-        + The updated position is created by norm distance * gaussian random number
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, FOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = FOA.DevFOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -145,36 +84,6 @@ class DevFOA(OriginalFOA):
 
 
 class WhaleFOA(OriginalFOA):
-    """
-    The original version of: Whale Fruit-fly Optimization Algorithm (WFOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.eswa.2020.113502
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, FOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = FOA.WhaleFOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Fan, Y., Wang, P., Heidari, A.A., Wang, M., Zhao, X., Chen, H. and Li, C., 2020. Boosted hunting-based
-    fruit fly optimization and advances in real-world problems. Expert Systems with Applications, 159, p.113502.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -205,7 +114,6 @@ class WhaleFOA(OriginalFOA):
                     D = np.abs(C * self.g_best.solution - self.pop[idx].solution)
                     pos_new = self.g_best.solution - A * D
                 else:
-                    # select random 1 position in pop
                     x_rand = self.pop[self.generator.integers(self.pop_size)]
                     D = np.abs(C * x_rand.solution - self.pop[idx].solution)
                     pos_new = (x_rand.solution - A * D)

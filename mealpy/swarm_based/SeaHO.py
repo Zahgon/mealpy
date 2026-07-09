@@ -1,45 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 13:42, 06/03/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalSeaHO(Optimizer):
-    """
-    The original version of: Sea-Horse Optimization (SeaHO)
-
-    Links:
-        1. https://link.springer.com/article/10.1007/s10489-022-03994-3
-        2. https://www.mathworks.com/matlabcentral/fileexchange/115945-sea-horse-optimizer
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SeaHO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SeaHO.OriginalSeaHO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Zhao, S., Zhang, T., Ma, S., & Wang, M. (2022). Sea-horse optimizer: a novel nature-inspired
-    meta-heuristic for global optimization problems. Applied Intelligence, 1-28.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -65,7 +30,6 @@ class OriginalSeaHO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # The motor behavior of sea horses
         step_length = self.get_levy_flight_step(beta=1.5, multiplier=0.01, size=(self.pop_size, self.problem.n_dims), case=-1)
         pop_new = []
         for idx in range(0, self.pop_size):
@@ -80,7 +44,6 @@ class OriginalSeaHO(Optimizer):
             pos_new = self.correct_solution(pos_new)
             pop_new.append(pos_new)
 
-        # The predation behavior of sea horses
         pop_child = []
         alpha = (1 - epoch/self.epoch) ** (2 * epoch / self.epoch)
         for idx in range(0, self.pop_size):
@@ -98,7 +61,6 @@ class OriginalSeaHO(Optimizer):
             pop_child = self.update_target_for_population(pop_child)
         pop_child = self.get_sorted_population(pop_child, self.problem.minmax)         # Sorted population
 
-        # The reproductive behavior of sea horses
         dads = pop_child[:int(self.pop_size/2)]
         moms = pop_child[int(self.pop_size/2):]
         pop_offspring = []
@@ -112,5 +74,4 @@ class OriginalSeaHO(Optimizer):
                 pop_offspring[-1].target = self.get_target(pos_new)
         if self.mode in self.AVAILABLE_MODES:
             pop_offspring = self.update_target_for_population(pop_offspring)
-        # Sea horses selection
         self.pop = self.get_sorted_and_trimmed_population(pop_child + pop_offspring, self.pop_size, self.problem.minmax)

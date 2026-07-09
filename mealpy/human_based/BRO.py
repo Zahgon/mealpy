@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 09:17, 09/11/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from scipy.spatial.distance import cdist
@@ -11,34 +7,6 @@ from mealpy.utils.agent import Agent
 
 
 class DevBRO(Optimizer):
-    """
-    The developed version: Battle Royale Optimization (BRO)
-
-    Notes:
-        + The flow of algorithm is changed. Thrid loop is removed
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + threshold (int): [2, 5], dead threshold, default=3
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BRO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BRO.DevBRO(epoch=1000, pop_size=50, threshold = 3)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, threshold: float = 3, **kwargs: object) -> None:
         """
@@ -71,9 +39,6 @@ class DevBRO(Optimizer):
         k_zero = np.count_nonzero(data == 0)
         if k_zero == len(data):
             return self.generator.choice(range(0, k_zero))
-        ## 1st: Partition sorting, not good solution here.
-        # return np.argpartition(data, k_zero)[k_zero]
-        ## 2nd: Faster
         return np.where(data == np.min(data[data != 0]))[0][0]
 
     def find_idx_min_distance__(self, target_pos=None, pop=None):
@@ -91,10 +56,8 @@ class DevBRO(Optimizer):
             epoch (int): The current iteration
         """
         for idx in range(self.pop_size):
-            # Compare ith soldier with nearest one (jth)
             jdx = self.find_idx_min_distance__(self.pop[idx].solution, self.pop)
             if self.compare_target(self.pop[idx].target, self.pop[jdx].target, self.problem.minmax):
-                ## Update Winner based on global best solution
                 pos_new = self.pop[idx].solution + self.generator.normal(0, 1) * \
                           np.mean(np.array([self.pop[idx].solution, self.g_best.solution]), axis=0)
                 pos_new = self.correct_solution(pos_new)
@@ -102,7 +65,6 @@ class DevBRO(Optimizer):
                 dam_new = self.pop[idx].damage - 1  ## Substract damaged hurt -1 to go next battle
                 agent.damage = dam_new
                 self.pop[idx] = agent
-                ## Update Loser
                 if self.pop[jdx].damage < self.threshold:  ## If loser not dead yet, move it based on general
                     pos_new = self.generator.uniform() * (np.maximum(self.pop[jdx].solution, self.g_best.solution) -
                             np.minimum(self.pop[jdx].solution, self.g_best.solution)) + np.maximum(self.pop[jdx].solution, self.g_best.solution)
@@ -116,9 +78,7 @@ class DevBRO(Optimizer):
                 agent.damage = dam_new
                 self.pop[jdx] = agent
             else:
-                ## Update Loser by following position of Winner
                 self.pop[idx] = self.pop[jdx].copy()
-                ## Update Winner by following position of General to protect the King and General
                 pos_new = self.pop[jdx].solution + self.generator.uniform() * (self.g_best.solution - self.pop[jdx].solution)
                 pos_new = self.correct_solution(pos_new)
                 agent = self.generate_agent(pos_new)
@@ -135,38 +95,6 @@ class DevBRO(Optimizer):
 
 
 class OriginalBRO(DevBRO):
-    """
-    The original version of: Battle Royale Optimization (BRO)
-
-    Links:
-        1. https://doi.org/10.1007/s00521-020-05004-4
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + threshold (int): [2, 5], dead threshold, default=3
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BRO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BRO.OriginalBRO(epoch=1000, pop_size=50, threshold = 3)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Rahkar Farshi, T., 2021. Battle royale optimization algorithm. Neural Computing and Applications, 33(4), pp.1139-1157.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, threshold: float = 3, **kwargs: object) -> None:
         """
@@ -187,7 +115,6 @@ class OriginalBRO(DevBRO):
             epoch (int): The current iteration
         """
         for idx in range(self.pop_size):
-            # Compare ith soldier with nearest one (jth)
             jdx = self.find_idx_min_distance__(self.pop[idx].solution, self.pop)
             dam, vic = idx, jdx  ## This error in the algorithm's flow in the paper, But in the matlab code, he changed.
             if self.compare_target(self.pop[idx].target, self.pop[jdx].target, self.problem.minmax):

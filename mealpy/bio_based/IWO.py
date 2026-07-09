@@ -1,55 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 12:17, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalIWO(Optimizer):
-    """
-    The original version of: Invasive Weed Optimization (IWO)
-
-    Links:
-        1. https://pdfs.semanticscholar.org/734c/66e3757620d3d4016410057ee92f72a9853d.pdf
-
-    Notes:
-        Better to use normal distribution instead of uniform distribution,
-        updating population by sorting both parent population and child population
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + seed_min (int): [1, 3], Number of Seeds (min)
-        + seed_max (int): [4, pop_size/2], Number of Seeds (max)
-        + exponent (int): [2, 4], Variance Reduction Exponent
-        + sigma_start (float): [0.5, 5.0], The initial value of Standard Deviation
-        + sigma_end (float): (0, 0.5), The final value of Standard Deviation
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, IWO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = IWO.OriginalIWO(epoch=1000, pop_size=50, seed_min = 3, seed_max = 9, exponent = 3, sigma_start = 0.6, sigma_end = 0.01)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mehrabian, A.R. and Lucas, C., 2006. A novel numerical optimization algorithm inspired from weed colonization.
-    Ecological informatics, 1(4), pp.355-366.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, seed_min: int = 2, seed_max: int = 10,
                  exponent: int = 2, sigma_start: float = 1.0, sigma_end: float = 0.01, **kwargs: object) -> None:
@@ -81,7 +36,6 @@ class OriginalIWO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Update Standard Deviation
         sigma = (1. - epoch/self.epoch) ** self.exponent * (self.sigma_start - self.sigma_end) + self.sigma_end
         pop, list_best, list_worst = self.get_special_agents(self.pop, n_best=1, n_worst=1, minmax=self.problem.minmax)
         best, worst = list_best[0], list_worst[0]
@@ -97,7 +51,6 @@ class OriginalIWO(Optimizer):
                 s = int(np.sqrt(self.pop_size))
             pop_local = []
             for jdx in range(s):
-                # Initialize Offspring and Generate Random Location
                 pos_new = pop[idx].solution + sigma * self.generator.normal(0, 1, self.problem.n_dims)
                 pos_new = self.correct_solution(pos_new)
                 agent = self.generate_empty_agent(pos_new)

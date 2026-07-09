@@ -1,51 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:52, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalBES(Optimizer):
-    """
-    The original version of: Bald Eagle Search (BES)
-
-    Links:
-        1. https://doi.org/10.1007/s10462-019-09732-5
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + a_factor (int): default: 10, determining the corner between point search in the central point, in [5, 10]
-        + R_factor (float): default: 1.5, determining the number of search cycles, in [0.5, 2]
-        + alpha (float): default: 2, parameter for controlling the changes in position, in [1.5, 2]
-        + c1 (float): default: 2, in [1, 2]
-        + c2 (float): c1 and c2 increase the movement intensity of bald eagles towards the best and centre points
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BES
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = BES.OriginalBES(epoch=1000, pop_size=50, a_factor = 10, R_factor = 1.5, alpha = 2.0, c1 = 2.0, c2 = 2.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Alsattar, H.A., Zaidan, A.A. and Zaidan, B.B., 2020. Novel meta-heuristic bald eagle
-    search optimisation algorithm. Artificial Intelligence Review, 53(3), pp.2237-2264.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, a_factor: int = 10, R_factor: float = 1.5,
                  alpha: float = 2.0, c1: float = 2.0, c2: float = 2.0, **kwargs: object) -> None:
@@ -72,11 +31,9 @@ class OriginalBES(Optimizer):
 
     def create_x_y_x1_y1__(self):
         """ Using numpy vector for faster computational time """
-        ## Eq. 2
         phi = self.a_factor * np.pi * self.generator.uniform(0, 1, self.pop_size)
         r = phi + self.R_factor * self.generator.uniform(0, 1, self.pop_size)
         xr, yr = r * np.sin(phi), r * np.cos(phi)
-        ## Eq. 3
         r1 = phi1 = self.a_factor * np.pi * self.generator.uniform(0, 1, self.pop_size)
         xr1, yr1 = r1 * np.sinh(phi1), r1 * np.cosh(phi1)
         x_list = xr / np.max(xr)
@@ -92,11 +49,8 @@ class OriginalBES(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## 0. Pre-definded
         x_list, y_list, x1_list, y1_list = self.create_x_y_x1_y1__()
 
-        # Three parts: selecting the search space, searching within the selected search space and swooping.
-        ## 1. Select space
         pos_list = np.array([agent.solution for agent in self.pop])
         pos_mean = np.mean(pos_list, axis=0)
 
@@ -113,7 +67,6 @@ class OriginalBES(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
 
-        ## 2. Search in space
         pos_list = np.array([agent.solution for agent in self.pop])
         pos_mean = np.mean(pos_list, axis=0)
         pop_child = []
@@ -131,7 +84,6 @@ class OriginalBES(Optimizer):
             pop_child = self.update_target_for_population(pop_child)
             self.pop = self.greedy_selection_population(self.pop, pop_child, self.problem.minmax)
 
-        ## 3. Swoop
         pos_list = np.array([agent.solution for agent in self.pop])
         pos_mean = np.mean(pos_list, axis=0)
         pop_new = []

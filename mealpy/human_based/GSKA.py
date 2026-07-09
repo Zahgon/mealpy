@@ -1,47 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 16:58, 08/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class DevGSKA(Optimizer):
-    """
-    The developed version: Gaining Sharing Knowledge-based Algorithm (GSKA)
-
-    Notes:
-        + Third loop is removed, 2 parameters is removed
-        + Solution represent junior or senior instead of dimension of solution
-        + Equations is based vector, can handle large-scale problem
-        + Apply the ideas of levy-flight and global best
-        + Keep the better one after updating process
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pb (float): [0.1, 0.5], percent of the best (p in the paper), default = 0.1
-        + kr (float): [0.5, 0.9], knowledge ratio, default = 0.7
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, GSKA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = GSKA.DevGSKA(epoch=1000, pop_size=50, pb = 0.1, kr = 0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pb: float = 0.1, kr: float = 0.7, **kwargs: object) -> None:
         """
@@ -69,13 +32,10 @@ class DevGSKA(Optimizer):
         dd = int(np.ceil(self.pop_size * (1. - epoch / self.epoch)))
         pop_new = []
         for idx in range(0, self.pop_size):
-            # If it is the best it chooses best+2, best+1
             if idx == 0:
                 previ, nexti = idx + 2, idx + 1
-            # If it is the worse it chooses worst-2, worst-1
             elif idx == self.pop_size - 1:
                 previ, nexti = idx - 2, idx - 1
-            # Other case it chooses i-1, i+1
             else:
                 previ, nexti = idx - 1, idx + 1
             if idx < dd:  # senior gaining and sharing
@@ -116,42 +76,6 @@ class DevGSKA(Optimizer):
 
 
 class OriginalGSKA(Optimizer):
-    """
-    The original version of: Gaining Sharing Knowledge-based Algorithm (GSKA)
-
-    Links:
-        1. https://doi.org/10.1007/s13042-019-01053-x
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pb (float): [0.1, 0.5], percent of the best (p in the paper), default = 0.1
-        + kf (float): [0.3, 0.8], knowledge factor that controls the total amount of gained and shared knowledge added from others to the current individual during generations, default = 0.5
-        + kr (float): [0.5, 0.95], knowledge ratio, default = 0.9
-        + kg (int): [3, 20], number of generations effect to D-dimension, default = 5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, GSKA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = GSKA.OriginalGSKA(epoch=1000, pop_size=50, pb = 0.1, kf = 0.5, kr = 0.9, kg = 5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mohamed, A.W., Hadi, A.A. and Mohamed, A.K., 2020. Gaining-sharing knowledge based algorithm for solving
-    optimization problems: a novel nature-inspired algorithm. International Journal of Machine Learning and Cybernetics, 11(7), pp.1501-1529.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pb: float = 0.1, kf: float = 0.5, kr: float = 0.9, kg: int = 5, **kwargs: object) -> None:
         """
@@ -184,16 +108,12 @@ class OriginalGSKA(Optimizer):
         dd = int(self.problem.n_dims * (1 - epoch / self.epoch) ** self.kg)
         pop_new = []
         for idx in range(0, self.pop_size):
-            # If it is the best it chooses best+2, best+1
             if idx == 0:
                 previ, nexti = idx + 2, idx + 1
-            # If it is the worse it chooses worst-2, worst-1
             elif idx == self.pop_size - 1:
                 previ, nexti = idx - 2, idx - 1
-            # Other case it chooses i-1, i+1
             else:
                 previ, nexti = idx - 1, idx + 1
-            # The random individual is for all dimension values
             rand_idx = self.generator.choice(list(set(range(0, self.pop_size)) - {previ, idx, nexti}))
             pos_new = self.pop[idx].solution.copy()
 

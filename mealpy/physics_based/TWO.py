@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 21:18, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,36 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalTWO(Optimizer):
-    """
-    The original version of: Tug of War Optimization (TWO)
-
-    Links:
-        1. https://www.researchgate.net/publication/332088054_Tug_of_War_Optimization_Algorithm
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, TWO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = TWO.OriginalTWO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Kaveh, A., 2017. Tug of war optimization. In Advances in metaheuristic algorithms for
-    optimal design of structures (pp. 451-487). Springer, Cham.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -130,28 +96,6 @@ class OriginalTWO(Optimizer):
 
 
 class OppoTWO(OriginalTWO):
-    """
-    The opossition-based learning version: Tug of War Optimization (OTWO)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, TWO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = TWO.OppoTWO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -185,7 +129,6 @@ class OppoTWO(OriginalTWO):
         Args:
             epoch (int): The current iteration
         """
-        ## Apply force of others solution on each individual solution
         pop_new = self.pop.copy()
         for idx in range(self.pop_size):
             pos_new = pop_new[idx].solution.copy().astype(float)
@@ -199,7 +142,6 @@ class OppoTWO(OriginalTWO):
                               (self.problem.ub - self.problem.lb) * self.generator.normal(0, 1, self.problem.n_dims)
                     pos_new += delta_x
             self.pop[idx].solution = pos_new
-        ## Amend solution and update fitness value
         for idx in range(self.pop_size):
             pos_new = self.g_best.solution + self.generator.normal(0, 1, self.problem.n_dims) / (epoch) * (self.g_best.solution - pop_new[idx].solution)
             conditions = np.logical_or(pop_new[idx].solution < self.problem.lb, pop_new[idx].solution > self.problem.ub)
@@ -212,7 +154,6 @@ class OppoTWO(OriginalTWO):
         if self.mode in self.AVAILABLE_MODES:
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
-        ## Opposition-based here
         pop = []
         for idx in range(self.pop_size):
             C_op = self.generate_opposition_solution(self.pop[idx], self.g_best)
@@ -229,28 +170,6 @@ class OppoTWO(OriginalTWO):
 
 
 class LevyTWO(OriginalTWO):
-    """
-    The Levy-flight version of: Tug of War Optimization (LevyTWO)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, TWO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = TWO.LevyTWO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -300,9 +219,7 @@ class LevyTWO(OriginalTWO):
         if self.mode in self.AVAILABLE_MODES:
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
-        ### Apply levy-flight here
         for idx in range(self.pop_size):
-            ## Chance for each agent to update using levy is 50%
             if self.generator.random() < 0.5:
                 levy_step = self.get_levy_flight_step(beta=1.0, multiplier=0.01, size=self.problem.n_dims, case=-1)
                 pos_new = pop_new[idx].solution + levy_step
@@ -314,36 +231,6 @@ class LevyTWO(OriginalTWO):
 
 
 class EnhancedTWO(OppoTWO, LevyTWO):
-    """
-    The original version of: Enhenced Tug of War Optimization (ETWO)
-
-    Links:
-        1. https://doi.org/10.1016/j.procs.2020.03.063
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, TWO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = TWO.EnhancedTWO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Nguyen, T., Hoang, B., Nguyen, G. and Nguyen, B.M., 2020. A new workload prediction model using
-    extreme learning machine and enhanced tug of war optimization. Procedia Computer Science, 170, pp.362-369.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """

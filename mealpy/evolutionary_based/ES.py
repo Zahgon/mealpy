@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 18:14, 10/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,38 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalES(Optimizer):
-    """
-    The original version of: Evolution Strategies (ES)
-
-    Links:
-        1. https://www.cleveralgorithms.com/nature-inspired/evolution/evolution_strategies.html
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + lamda (float): [0.5, 1.0], Percentage of child agents evolving in the next generation
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ES
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ES.OriginalES(epoch=1000, pop_size=50, lamda = 0.75)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Beyer, H.G. and Schwefel, H.P., 2002. Evolution strategies–a comprehensive introduction. Natural computing, 1(1), pp.3-52.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, lamda: float = 0.75, **kwargs: object) -> None:
         """
@@ -91,39 +55,6 @@ class OriginalES(Optimizer):
 
 
 class LevyES(OriginalES):
-    """
-    The developed Levy-flight version: Evolution Strategies (ES)
-
-    Notes:
-        + The Levy-flight is applied, the flow and equations is changed
-        + Link: https://www.cleveralgorithms.com/nature-inspired/evolution/evolution_strategies.html
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + lamda (float): [0.5, 1.0], Percentage of child agents evolving in the next generation
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ES
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ES.LevyES(epoch=1000, pop_size=50, lamda = 0.75)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Beyer, H.G. and Schwefel, H.P., 2002. Evolution strategies–a comprehensive introduction. Natural computing, 1(1), pp.3-52.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, lamda: float = 0.75, **kwargs: object) -> None:
         """
@@ -171,35 +102,6 @@ class LevyES(OriginalES):
 
 
 class CMA_ES(Optimizer):
-    """
-    The original version of: Covariance Matrix Adaptation Evolution Strategy (CMA-ES)
-
-    Links:
-        1. https://en.wikipedia.org/wiki/CMA-ES
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ES
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ES.CMA_ES(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hansen, N., & Ostermeier, A. (2001). Completely derandomized self-adaptation in evolution strategies. Evolutionary computation, 9(2), 159-195.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -226,12 +128,10 @@ class CMA_ES(Optimizer):
         self.w = np.log(self.pop_size + 0.5) - np.log(np.arange(1, self.pop_size+1))
         self.w = self.w / np.sum(self.w)
         self.mu_eff = 1. / np.sum(self.w**2)      # Number of effective solutions
-        # Step Size Control Parameters (c_sigma and d_sigma);
         sigma0 = 0.1 * (self.problem.ub - self.problem.lb)
         self.cs = (self.mu_eff + 2) / (self.problem.n_dims + self.mu_eff + 5)
         self.ds = 1 + self.cs + 2*np.max(np.sqrt((self.mu_eff - 1.)/(self.problem.n_dims + 1)) - 1, 0)
         self.ENN = np.sqrt(self.problem.n_dims) * (1 - 1.0/(4*self.problem.n_dims) + 1.0/(21*self.problem.n_dims**2))
-        ## Covariance Update Parameters
         self.cc = (4+self.mu_eff/self.problem.n_dims) / (4 + self.problem.n_dims + 2 *self.mu_eff/self.problem.n_dims)
         self.c1 = 2. / ((self.problem.n_dims + 1.3)**2 + self.mu_eff)
         alpha_mu = 2
@@ -262,17 +162,14 @@ class CMA_ES(Optimizer):
                 pop_new[-1].target = self.get_target(pos_new)
         pop_new = self.update_target_for_population(pop_new)
         self.pop = self.get_sorted_population(pop_new, self.problem.minmax)
-        # Update MEan
         self.pop = self.update_step__(self.pop, self.C)
         self.x_step = np.zeros(self.problem.n_dims)
         for idx in range(0, self.mu):
             self.x_step += self.w[idx] * self.pop[idx].step
         self.x_mean = self.x_mean + self.sigma * self.x_step
-        # Update Step Size
         t11 = np.dot(self.x_step, np.linalg.inv(np.linalg.cholesky(self.C).T))
         self.ps = (1 - self.cs)*self.ps + np.sqrt(self.cs * (2 - self.cs) * self.mu_eff) * t11
         self.sigma = self.sigma * np.exp(self.cs / self.ds * (np.linalg.norm(self.ps)/self.ENN - 1))**0.3
-        # Update Covariance Matrix
         if np.linalg.norm(self.ps) / np.sqrt(1 - (1 - self.cs)**(2 * epoch)) < self.hth:
             hs = 1
         else:
@@ -282,7 +179,6 @@ class CMA_ES(Optimizer):
         self.C = (1 - self.c1 - self.cmu) * self.C + self.c1 * (np.outer(self.pc, self.pc)) + delta * self.C
         for idx in range(0, self.mu):
             self.C = self.C + self.cmu * self.w[idx] * np.outer(self.pop[idx].step, self.pop[idx].step)
-        # If Covariance Matrix is not Positive Defenite or Near Singular
         E, V = np.linalg.eig(self.C)
         E = np.diag(E)
         if np.any(np.diag(E) < 0):
@@ -291,36 +187,6 @@ class CMA_ES(Optimizer):
 
 
 class Simple_CMA_ES(Optimizer):
-    """
-    The simple version of: Covariance Matrix Adaptation Evolution Strategy (Simple-CMA-ES)
-
-    Links:
-        1. Inspired from this version: https://github.com/jenkspt/CMA-ES
-        2. https://ieeexplore.ieee.org/abstract/document/6790628/
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ES
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ES.Simple_CMA_ES(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hansen, N., & Ostermeier, A. (2001). Completely derandomized self-adaptation in evolution strategies. Evolutionary computation, 9(2), 159-195.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -346,15 +212,11 @@ class Simple_CMA_ES(Optimizer):
         pos_list = np.array([agent.solution for agent in self.pop]).T
         pop_sorted = self.get_sorted_population(self.pop, self.problem.minmax)
         pos_topk = np.array([agent.solution for agent in pop_sorted[:self.mu]]).T
-        # Covariance of top k but using mean of entire population
         centered = pos_list - pos_topk.mean(1, keepdims=True)
         C = (centered @ centered.T) / (self.mu - 1)
-        # Eigenvalue decomposition
         w, E = np.linalg.eigh(C)
         if np.any(np.diag(w) < 0):
             w[w < 0] = 0
-        # Generate new population
-        # Sample from multivariate gaussian with mean of topk
         N = self.generator.normal(size=(self.problem.n_dims, self.pop_size))
         X = pos_topk.mean(1, keepdims=True) + (E @ np.diag(np.sqrt(w)) @ N)
         X = X.T

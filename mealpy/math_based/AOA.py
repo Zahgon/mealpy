@@ -1,49 +1,9 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 09:56, 07/07/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 from mealpy.optimizer import Optimizer
 
 
 class OriginalAOA(Optimizer):
-    """
-    The original version of: Arithmetic Optimization Algorithm (AOA)
-
-    Links:
-        1. https://doi.org/10.1016/j.cma.2020.113609
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + alpha (int): [3, 8], fixed parameter, sensitive exploitation parameter, Default: 5,
-        + miu (float): [0.3, 1.0], fixed parameter , control parameter to adjust the search process, Default: 0.5,
-        + moa_min (float): [0.1, 0.4], range min of Math Optimizer Accelerated, Default: 0.2,
-        + moa_max (float): [0.5, 1.0], range max of Math Optimizer Accelerated, Default: 0.9,
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, AOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = AOA.OriginalAOA(epoch=1000, pop_size=50, alpha = 5, miu = 0.5, moa_min = 0.2, moa_max = 0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Abualigah, L., Diabat, A., Mirjalili, S., Abd Elaziz, M. and Gandomi, A.H., 2021. The arithmetic
-    optimization algorithm. Computer methods in applied mechanics and engineering, 376, p.113609.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, alpha: float = 5,
                  miu: float = 0.5, moa_min: float = 0.2, moa_max: float = 0.9, **kwargs: object) -> None:

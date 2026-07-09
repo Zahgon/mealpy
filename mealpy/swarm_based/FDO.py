@@ -1,48 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:01, 16/08/2025 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalFDO(Optimizer):
-    """
-    The original version of: Fitness Dependent Optimizer (FDO)
-
-    Notes:
-        + https://doi.org/10.1109/ACCESS.2019.2907012
-        + Inspired by the bee swarming reproductive process, this algorithm optimizes solutions based on their fitness values.
-        + This algorithm mainly relies on Lévy flight techniques. Thanks to this method of generating random numbers
-        according to the Lévy distribution, it is able to converge. However, in the design of the fitness weight
-        condition, it is almost impossible for an update to occur when the fitness weight equals 1. This is the main drawback.
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, FDO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = FDO.OriginalFDO(epoch=1000, pop_size=50, weight_factor=0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Abdullah, J. M., & Ahmed, T. (2019).
-    Fitness dependent optimizer: inspired by the bee swarming reproductive process. IEEe Access, 7, 43473-43486.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, weight_factor=0.1, **kwargs: object) -> None:
         """
         Args:
@@ -114,7 +76,6 @@ class OriginalFDO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Update positions for each thief
         for idx in range(self.pop_size):
             fw = self.get_fit_weight(self.g_best.target.fitness, self.pop[idx].target.fitness, self.weight_factor)
             dist = self.g_best.solution - self.pop[idx].solution
@@ -130,11 +91,9 @@ class OriginalFDO(Optimizer):
             pos_new = self.get_into_levy_bound(pos_new)
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_agent(pos_new)
-            # Check if new position is better
             if self.compare_target(agent.target, self.pop[idx].target, self.problem.minmax):
                 self.pop[idx] = agent
             else:
-                # Alternative update strategy
                 dist = self.g_best.solution - pos_new
                 pos_new = pos_new + (dist * fw) + self.pop_pace[idx]
                 pos_new = self.get_into_levy_bound(pos_new)
@@ -143,7 +102,6 @@ class OriginalFDO(Optimizer):
                 if self.compare_target(agent.target, self.pop[idx].target, self.problem.minmax):
                     self.pop[idx] = agent
                 else:
-                    # Third update strategy
                     levy = self.get_levy_flight_step(beta=1.5, multiplier=0.01, size=self.problem.n_dims, case=-1)
                     pos_new = self.pop[idx].solution + self.pop[idx].solution * levy
                     pos_new = self.get_into_levy_bound(pos_new)

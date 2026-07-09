@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:48, 21/05/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,37 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalESOA(Optimizer):
-    """
-    The original version of: Egret Swarm Optimization Algorithm (ESOA)
-
-    Links:
-        1. https://www.mathworks.com/matlabcentral/fileexchange/115595-egret-swarm-optimization-algorithm-esoa
-        2. https://www.mdpi.com/2313-7673/7/4/144
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, ESOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = ESOA.OriginalESOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Chen, Z., Francis, A., Li, S., Liao, B., Xiao, D., Ha, T. T., ... & Cao, X. (2022). Egret Swarm Optimization Algorithm:
-    An Evolutionary Computation Approach for Model Free Optimization. Biomimetics, 7(4), 144.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, **kwargs):
         super().__init__(**kwargs)
@@ -86,19 +51,16 @@ class OriginalESOA(Optimizer):
         """
         hop = self.problem.ub - self.problem.lb
         for idx in range(0, self.pop_size):
-            # Individual Direction
             p_d = self.pop[idx].local_solution - self.pop[idx].solution
             p_d = p_d * (self.pop[idx].local_target.fitness - self.pop[idx].target.fitness)
             p_d = p_d / (np.sum(p_d) **2 + self.EPSILON)
             d_p = p_d + self.pop[idx].g
 
-            # Group Direction
             c_d = self.g_best.solution - self.pop[idx].solution
             c_d = c_d * (self.g_best.target.fitness - self.pop[idx].target.fitness)
             c_d = c_d / (np.sum(c_d)**2 + self.EPSILON)
             d_g = c_d + self.g_best.g
 
-            # Gradient Estimation
             r1 = self.generator.random(self.problem.n_dims)
             r2 = self.generator.random(self.problem.n_dims)
             g = (1 - r1 - r2) * self.pop[idx].g + r1 * d_p + r2 * d_g
@@ -108,18 +70,15 @@ class OriginalESOA(Optimizer):
             self.pop[idx].v = self.beta2 * self.pop[idx].v + (1 - self.beta2) * g**2
             self.pop[idx].weights -= self.pop[idx].m / (np.sqrt(self.pop[idx].v) + self.EPSILON)
 
-            # Advice Forward
             x_0 = self.pop[idx].solution + np.exp(-1.0 / (0.1 * self.epoch)) * 0.1 * hop * g
             x_0 = self.correct_solution(x_0)
             y_0 = self.get_target(x_0)
 
-            # Random Search
             r3 = self.generator.uniform(-np.pi/2, np.pi/2, self.problem.n_dims)
             x_n = self.pop[idx].solution + np.tan(r3) * hop / epoch * 0.5
             x_n = self.correct_solution(x_n)
             y_n = self.get_target(x_n)
 
-            # Encircling Mechanism
             d = self.pop[idx].local_solution - self.pop[idx].solution
             d_g = self.g_best.solution - self.pop[idx].solution
             r1 = self.generator.random(self.problem.n_dims)
@@ -128,7 +87,6 @@ class OriginalESOA(Optimizer):
             x_m = self.correct_solution(x_m)
             y_m = self.get_target(x_m)
 
-            # Discriminant Condition
             y_list_compare = [y_0.fitness, y_n.fitness, y_m.fitness]
             y_list = [y_0, y_n, y_m]
             x_list = [x_0, x_n, x_m]

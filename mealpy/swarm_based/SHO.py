@@ -1,48 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:55, 02/12/2019 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalSHO(Optimizer):
-    """
-    The original version of: Spotted Hyena Optimizer (SHO)
-
-    Links:
-        1. https://doi.org/10.1016/j.advengsoft.2017.05.014
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + h_factor (float): default = 5, coefficient linearly decreased from 5 to 0
-        + n_trials (int): default = 10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SHO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SHO.OriginalSHO(epoch=1000, pop_size=50, h_factor = 5.0, n_trials = 10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Dhiman, G. and Kumar, V., 2017. Spotted hyena optimizer: a novel bio-inspired based metaheuristic
-    technique for engineering applications. Advances in Engineering Software, 114, pp.48-70.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, h_factor: float = 5., n_trials: int = 10, **kwargs: object) -> None:
         """
         Args:

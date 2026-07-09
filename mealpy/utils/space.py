@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 05:33, 28/09/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 import numbers as nb
@@ -11,10 +7,6 @@ from mealpy.utils import transfer
 
 
 class LabelEncoder:
-    """
-    Encode categorical features as integer labels.
-    Especially, it can encode a list of mixed types include integer, float, and string. Better than scikit-learn module.
-    """
 
     def __init__(self):
         self.unique_labels = None
@@ -34,18 +26,7 @@ class LabelEncoder:
         y : list, tuple
             Labels to encode.
         """
-        def safe_key(val):
-            # Chuyển None -> 0, số -> 1, chuỗi -> 2, object khác -> 3
-            if val is None:
-                return (0, '')
-            elif isinstance(val, nb.Number):
-                return (1, val)
-            elif isinstance(val, str):
-                return (2, val)
-            else:
-                return (3, str(val))
 
-        # self.unique_labels = sorted(set(y), key=lambda x: (isinstance(x, (int, float)), x))
         self.unique_labels = sorted(set(y), key=safe_key)
         self.label_to_index = {label: i for i, label in enumerate(self.unique_labels)}
         return self
@@ -116,11 +97,6 @@ class BaseVar(ABC):
         self._seed = None
         self.generator = np.random.default_rng()
 
-    def set_n_vars(self, n_vars):
-        if type(n_vars) is int and n_vars > 0:
-            self.n_vars = n_vars
-        else:
-            raise ValueError(f"Invalid n_vars. It should be integer and > 0.")
 
     @property
     def seed(self):
@@ -160,18 +136,6 @@ class FloatVar(BaseVar):
         super().__init__(name)
         self._set_bounds(lb, ub)
 
-    def _set_bounds(self, lb, ub):
-        if isinstance(lb, nb.Number) and isinstance(ub, nb.Number):
-            self.lb, self.ub = np.array((lb, ), dtype=float), np.array((ub,), dtype=float)
-            self.n_vars = 1
-        elif type(lb) in self.SUPPORTED_ARRAY and type(ub) in self.SUPPORTED_ARRAY:
-            if len(lb) == len(ub):
-                self.lb, self.ub = np.array(lb, dtype=float), np.array(ub, dtype=float)
-                self.n_vars = len(lb)
-            else:
-                raise ValueError(f"Invalid lb or ub. Length of lb should equal to length of ub.")
-        else:
-            raise TypeError(f"Invalid lb or ub. It should be one of following: {self.SUPPORTED_ARRAY}")
 
     def encode(self, x):
         return np.array(x, dtype=float)
@@ -193,19 +157,6 @@ class IntegerVar(BaseVar):
         self.eps = 1e-4
         self._set_bounds(lb, ub)
 
-    def _set_bounds(self, lb, ub):
-        if isinstance(lb, nb.Number) and isinstance(ub, nb.Number):
-            lb, ub = int(lb) - 0.5, int(ub) + 0.5 - self.eps
-            self.lb, self.ub = np.array((lb, ), dtype=float), np.array((ub, ), dtype=float)
-            self.n_vars = 1
-        elif type(lb) in self.SUPPORTED_ARRAY and type(ub) in self.SUPPORTED_ARRAY:
-            if len(lb) == len(ub):
-                self.lb, self.ub = np.array(lb, dtype=float) - 0.5, np.array(ub, dtype=float) + (0.5 - self.eps)
-                self.n_vars = len(lb)
-            else:
-                raise ValueError(f"Invalid lb or ub. Length of lb should equal to length of ub.")
-        else:
-            raise TypeError(f"Invalid lb or ub. It should be one of following: {self.SUPPORTED_ARRAY}")
 
     def encode(self, x):
         return np.array(x, dtype=float)
@@ -228,31 +179,6 @@ class StringVar(BaseVar):
         self.eps = 1e-4
         self._set_bounds(valid_sets)
 
-    def _set_bounds(self, valid_sets):
-        if type(valid_sets) in self.SUPPORTED_ARRAY:
-            if type(valid_sets[0]) not in self.SUPPORTED_ARRAY:
-                self.n_vars = 1
-                self.valid_sets = (tuple(valid_sets),)
-                le = LabelEncoder().fit(valid_sets)
-                self.list_le = (le,)
-                self.lb = np.array([0., ])
-                self.ub = np.array([len(valid_sets) - self.eps, ])
-            else:
-                self.n_vars = len(valid_sets)
-                if all(len(item) > 1 for item in valid_sets):
-                    self.valid_sets = valid_sets
-                    self.list_le = []
-                    ub = []
-                    for vl_set in valid_sets:
-                        le = LabelEncoder().fit(vl_set)
-                        self.list_le.append(le)
-                        ub.append(len(vl_set) - self.eps)
-                    self.lb = np.zeros(self.n_vars)
-                    self.ub = np.array(ub)
-                else:
-                    raise ValueError(f"Invalid valid_sets. All variables need to have at least 2 values.")
-        else:
-            raise TypeError(f"Invalid valid_sets. It should be {self.SUPPORTED_ARRAY}.")
 
     def encode(self, x):
         return np.array([le.transform(val)[0] for (le, val) in zip(self.list_le, x)], dtype=float)
@@ -315,15 +241,6 @@ class PermutationVar(BaseVar):
         self.eps = 1e-4
         self._set_bounds(valid_set)
 
-    def _set_bounds(self, valid_set):
-        if type(valid_set) in self.SUPPORTED_ARRAY and len(valid_set) > 1:
-            self.valid_set = np.array(valid_set)
-            self.n_vars = len(valid_set)
-            self.le = LabelEncoder().fit(valid_set)
-            self.lb = np.zeros(self.n_vars)
-            self.ub = (self.n_vars - self.eps) * np.ones(self.n_vars)
-        else:
-            raise TypeError(f"Invalid valid_set. It should be {self.SUPPORTED_ARRAY} and contains at least 2 variables")
 
     def encode(self, x):
         return np.array(self.le.transform(x), dtype=float)

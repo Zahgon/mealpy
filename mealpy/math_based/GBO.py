@@ -1,46 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:07, 02/03/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalGBO(Optimizer):
-    """
-    The original version of: Gradient-Based Optimizer (GBO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pr (float): [0.2, 0.8], Probability Parameter, default = 0.5
-        + beta_min (float): Fixed parameter (no name in the paper), default = 0.2
-        + beta_max (float): Fixed parameter (no name in the paper), default = 1.2
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, GBO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = GBO.OriginalGBO(epoch=1000, pop_size=50, pr = 0.5, beta_min = 0.2, beta_max = 1.2)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Ahmadianfar, I., Bozorg-Haddad, O. and Chu, X., 2020. Gradient-based optimizer:
-    A new metaheuristic optimization algorithm. Information Sciences, 540, pp.131-159.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, pr: float = 0.5, beta_min: float = 0.2, beta_max: float = 1.2, **kwargs: object) -> None:
         """
@@ -67,7 +31,6 @@ class OriginalGBO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Eq.(14.2), Eq.(14.1)
         beta = self.beta_min + (self.beta_max - self.beta_min) * (1 - (epoch / self.epoch) ** 3) ** 2
         alpha = np.abs(beta * np.sin(3 * np.pi / 2 + np.sin(beta * 3 * np.pi / 2)))
 
@@ -75,11 +38,8 @@ class OriginalGBO(Optimizer):
         for idx in range(0, self.pop_size):
             p1 = 2 * self.generator.random() * alpha - alpha
             p2 = 2 * self.generator.random() * alpha - alpha
-            #  Four positions randomly selected from population
             r1, r2, r3, r4 = self.generator.choice(list(set(range(0, self.pop_size)) - {idx}), 4, replace=False)
-            # Average of Four positions randomly selected from population
             r0 = (self.pop[r1].solution + self.pop[r2].solution + self.pop[r3].solution + self.pop[r4].solution) / 4
-            # Randomization Epsilon
             epsilon = 5e-3 * self.generator.random()
             delta = 2 * self.generator.random() * np.abs(r0 - self.pop[idx].solution)
             step = (self.g_best.solution - self.pop[r1].solution + delta) / 2
@@ -99,7 +59,6 @@ class OriginalGBO(Optimizer):
             rb = self.generator.random()
             pos_new = ra * (rb * x1 + (1 - rb) * x2) + (1 - ra) * x3
 
-            # Local escaping operator
             if self.generator.random() < self.pr:
                 f1 = self.generator.uniform(-1, 1)
                 f2 = self.generator.normal(0, 1)
@@ -117,7 +76,6 @@ class OriginalGBO(Optimizer):
                 else:
                     pos_new = self.g_best.solution + f1 * (u1 * self.g_best.solution - u2 * x_m) + f2 * p1 * \
                               (u3 * (x2 - x1) + u2 * (self.pop[r1].solution - self.pop[r2].solution)) / 2
-            # Check if solutions go outside the search space and bring them back
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_empty_agent(pos_new)
             pop_new.append(agent)

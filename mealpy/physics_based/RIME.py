@@ -1,49 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 18:09, 13/03/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalRIME(Optimizer):
-    """
-    The original version of: physical phenomenon of RIME-ice  (RIME)
-
-    Links:
-        1. https://doi.org/10.1016/j.neucom.2023.02.010
-        2. https://www.mathworks.com/matlabcentral/fileexchange/124610-rime-a-physics-based-optimization
-
-    Notes (parameters):
-        1. sr (float): Soft-rime parameters, default=5.0
-        2. The algorithm is straightforward and does not require any specialized knowledge or techniques.
-        3. The algorithm may exhibit slow convergence and may not perform optimally.
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, RIME
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = RIME.OriginalRIME(epoch=1000, pop_size=50, sr = 5.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Su, H., Zhao, D., Heidari, A. A., Liu, L., Zhang, X., Mafarja, M., & Chen, H. (2023). RIME: A physics-based optimization. Neurocomputing.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, sr: float = 5., **kwargs: object) -> None:
         """
         Args:
@@ -75,10 +36,8 @@ class OriginalRIME(Optimizer):
         for idx in range(0, self.pop_size):
             pos_new = self.pop[idx].solution.copy()
             for jdx in range(0, self.problem.n_dims):
-                # Soft-rime search strategy
                 if self.generator.random() < ee:
                     pos_new[jdx] = self.g_best.solution[jdx] + rime_factor*(LB[jdx] + self.generator.random() * (UB[jdx] - LB[jdx]))
-                # Hard-rime puncture mechanism
                 if self.generator.random() < fits_norm[0, idx]:
                     pos_new[jdx] = self.g_best.solution[jdx]
             pos_new = self.correct_solution(pos_new)

@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 15:51, 05/10/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 from typing import Union, List, Tuple
 import numbers
@@ -31,25 +27,12 @@ class Target:
 
     @property
     def objectives(self):
-        """Returns the list of objective values."""
-        return self._objectives
+        pass
 
-    def set_objectives(self, objs):
-        if objs is None:
-            raise ValueError(f"Invalid objectives. It should be a list, tuple, np.ndarray, int or float.")
-        else:
-            if type(objs) not in self.SUPPORTED_ARRAY:
-                if isinstance(objs, numbers.Number):
-                    objs = [objs]
-                else:
-                    raise ValueError(f"Invalid objectives. It should be a list, tuple, np.ndarray, int or float.")
-            objs = np.array(objs).flatten()
-        self._objectives = objs
 
     @property
     def weights(self):
-        """Returns the list of weight values."""
-        return self._weights
+        pass
 
     def set_weights(self, weights):
         if weights is None:
@@ -65,23 +48,10 @@ class Target:
 
     @property
     def fitness(self):
-        """Returns the fitness value."""
-        return self._fitness
+        pass
 
     def calculate_fitness(self, weights: Union[List, Tuple, np.ndarray]) -> None:
-        """
-        Calculates the fitness value of the solution based on the provided weights.
-
-        Parameters:
-            weights (list): The weights for the objectives.
-
-        Returns:
-            float: The fitness value of the solution.
-        """
-        # Calculate the weighted sum of the objectives
-        if not (type(weights) in self.SUPPORTED_ARRAY and len(weights) == len(self.objectives)):
-            weights = len(self.objectives) * (1.,)
-        self._fitness = np.dot(weights, self.objectives)
+        pass
 
     def __str__(self):
         return f"Objectives: {self.objectives}, Fitness: {self.fitness}"

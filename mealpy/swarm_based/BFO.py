@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:21, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,51 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalBFO(Optimizer):
-    """
-    The original version of: Bacterial Foraging Optimization (BFO)
-
-    Notes:
-        + Ned and Nre parameters are replaced by epoch (generation)
-        + The Nc parameter will also decrease to reduce the computation time.
-        + Cost in this version equal to Fitness value in the paper.
-        + https://www.cleveralgorithms.com/nature-inspired/swarm/bfoa.html
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + Ci (float): [0.01, 0.3], step size, default=0.01
-        + Ped (float): [0.1, 0.5], probability of elimination, default=0.25
-        + Ned (int): elim_disp_steps (Removed), Ned=5,
-        + Nre (int): reproduction_steps (Removed), Nre=50,
-        + Nc (int): [3, 10], chem_steps (Reduce), Nc = Original Nc/2, default = 5
-        + Ns (int): [2, 10], swim length, default=4
-        + d_attract (float): coefficient to calculate attract force, default = 0.1
-        + w_attract (float): coefficient to calculate attract force, default = 0.2
-        + h_repels (float): coefficient to calculate repel force, default = 0.1
-        + w_repels (float): coefficient to calculate repel force, default = 10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BFO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = BFO.OriginalBFO(epoch=1000, pop_size=50, Ci = 0.01, Ped = 0.25, Nc = 5, Ns = 4, d_attract=0.1, w_attract=0.2, h_repels=0.1, w_repels=10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Passino, K.M., 2002. Biomimicry of bacterial foraging for distributed optimization and control.
-    IEEE control systems magazine, 22(3), pp.52-67.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, Ci: float = 0.01, Ped: float = 0.25, Nc: int = 5, Ns: int = 4,
                  d_attract: float = 0.1, w_attract: float = 0.2, h_repels: float = 0.1, w_repels: float = 10, **kwargs: object) -> None:
@@ -114,11 +65,6 @@ class OriginalBFO(Optimizer):
         cells[idx].cost = cells[idx].target.fitness + cells[idx].interaction
         return cells
 
-    def tumble_cell__(self, cell, step_size):
-        delta_i = self.generator.uniform(self.problem.lb, self.problem.ub)
-        unit_vector = delta_i / np.sqrt(np.abs(np.dot(delta_i, delta_i.T)))
-        vector = cell.solution + step_size * unit_vector
-        return [vector, 0.0, 0.0, 0.0, 0.0]
 
     def evolve(self, epoch):
         """
@@ -152,43 +98,6 @@ class OriginalBFO(Optimizer):
 
 
 class ABFO(Optimizer):
-    """
-    The original version of: Adaptive Bacterial Foraging Optimization (ABFO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-
-        + C_s (float): step size start, default=0.1
-        + C_e (float): step size end, default=0.001
-        + Ped (float): Probability eliminate, default=0.01
-        + Ns (int): swim_length, default=4
-        + N_adapt (int): Dead threshold value default=2
-        + N_split (int): Split threshold value, default=40
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BFO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = BFO.ABFO(epoch=1000, pop_size=50, C_s=0.1, C_e=0.001, Ped = 0.01, Ns = 4, N_adapt = 2, N_split = 40)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Nguyen, T., Nguyen, B.M. and Nguyen, G., 2019, April. Building resource auto-scaler with functional-link
-    neural network and adaptive bacterial foraging optimization. In International Conference on
-    Theory and Applications of Models of Computation (pp. 501-517). Springer, Cham.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, C_s: float = 0.1, C_e: float = 0.001,
                  Ped: float = 0.01, Ns: int = 4, N_adapt: int = 2, N_split: int = 40, **kwargs: object) -> None:
@@ -258,7 +167,6 @@ class ABFO(Optimizer):
                 if self.compare_target(agent.target, self.pop[idx].target, self.problem.minmax):
                     agent.nutrients += 1
                     self.pop[idx] = agent
-                    # Update personal best
                     if self.compare_target(agent.target, self.pop[idx].local_target, self.problem.minmax):
                         self.pop[idx].update(local_solution=pos_new.copy(), local_target=agent.target.copy())
                 else:
@@ -272,14 +180,12 @@ class ABFO(Optimizer):
             nut_min = min(self.N_adapt, self.N_adapt + (len(self.pop) - self.pop_size) / self.N_adapt)
             if self.pop[idx].nutrients < nut_min or self.generator.random() < self.p_eliminate:
                 self.pop[idx] = self.generate_agent()
-        ## Make sure the population does not have duplicates.
         new_set = set()
         for idx, obj in enumerate(self.pop):
             if tuple(obj.solution.tolist()) in new_set:
                 self.pop.pop(idx)
             else:
                 new_set.add(tuple(obj.solution.tolist()))
-        ## Balance the population by adding more agents or remove some agents
         n_agents = len(self.pop) - self.pop_size
         if n_agents < 0:
             for idx in range(0, n_agents):

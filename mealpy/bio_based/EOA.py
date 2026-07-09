@@ -1,57 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:52, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalEOA(Optimizer):
-    """
-    The developed version: Earthworm Optimisation Algorithm (EOA)
-
-    Links:
-        1. http://doi.org/10.1504/IJBIC.2015.10004283
-        2. https://www.mathworks.com/matlabcentral/fileexchange/53479-earthworm-optimization-algorithm-ewa
-
-    Notes:
-        The original version from matlab code above will not work well, even with small dimensions.
-        I change updating process, change cauchy process using x_mean, use global best solution
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + p_c (float): (0, 1) -> better [0.5, 0.95], crossover probability
-        + p_m (float): (0, 1) -> better [0.01, 0.2], initial mutation probability
-        + n_best (int): (2, pop_size/2) -> better [2, 5], how many of the best earthworm to keep from one generation to the next
-        + alpha (float): (0, 1) -> better [0.8, 0.99], similarity factor
-        + beta (float): (0, 1) -> better [0.8, 1.0], the initial proportional factor
-        + gama (float): (0, 1) -> better [0.8, 0.99], a constant that is similar to cooling factor of a cooling schedule in the simulated annealing.
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, EOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = EOA.OriginalEOA(epoch=1000, pop_size=50, p_c = 0.9, p_m = 0.01, n_best = 2, alpha = 0.98, beta = 0.9, gama = 0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, G.G., Deb, S. and Coelho, L.D.S., 2018. Earthworm optimisation algorithm: a bio-inspired metaheuristic algorithm
-    for global optimisation problems. International journal of bio-inspired computation, 12(1), pp.1-22.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, p_c: float = 0.9, p_m: float = 0.01, n_best: int = 2,
                  alpha: float = 0.98, beta: float = 0.9, gama: float = 0.9, **kwargs: object) -> None:
@@ -88,14 +41,11 @@ class OriginalEOA(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Update the pop best
         pop_elites, _, _ = self.get_special_agents(self.pop, n_best=1, minmax=self.problem.minmax)
         pop = []
         for idx in range(0, self.pop_size):
-            ### Reproduction 1: the first way of reproducing
             x_t1 = self.problem.lb + self.problem.ub - self.alpha * self.pop[idx].solution
 
-            ### Reproduction 2: the second way of reproducing
             if idx >= self.n_best:  ### Select two parents to mate and create two children
                 idx = int(self.pop_size * 0.2)
                 if self.generator.uniform() < 0.5:  ## 80% parents selected from best population
@@ -122,7 +72,6 @@ class OriginalEOA(Optimizer):
 
         pos_list = np.array([agent.solution for agent in self.pop])
         x_mean = np.mean(pos_list, axis=0)
-        ## Cauchy mutation (CM)
         cauchy_w = self.g_best.solution.copy()
         pop_new = []
         for idx in range(self.n_best, self.pop_size):  # Don't allow the elites to be mutated
@@ -139,12 +88,10 @@ class OriginalEOA(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop[self.n_best:] = self.greedy_selection_population(pop_new, self.pop[self.n_best:], self.problem.minmax)
 
-        ## Elitism Strategy: Replace the worst with the previous generation's elites.
         self.pop, _, _ = self.get_special_agents(self.pop, minmax=self.problem.minmax)
         for idx in range(0, self.n_best):
             self.pop[self.pop_size - idx - 1] = pop_elites[idx].copy()
 
-        ## Make sure the population does not have duplicates.
         new_set = set()
         for idx, agent in enumerate(self.pop):
             if tuple(agent.solution.tolist()) in new_set:

@@ -1,46 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:52, 21/05/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalTSO(Optimizer):
-    """
-    The original version of: Tuna Swarm Optimization (TSO)
-
-    Notes:
-        1. Two variables that authors consider it as a constants (aa = 0.7 and zz = 0.05)
-        2. https://www.hindawi.com/journals/cin/2021/9210050/
-        3. https://www.mathworks.com/matlabcentral/fileexchange/101734-tuna-swarm-optimization
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, TSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = TSO.OriginalTSO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Xie, L., Han, T., Zhou, H., Zhang, Z. R., Han, B., & Tang, A. (2021). Tuna swarm optimization: a novel swarm-based
-    metaheuristic algorithm for global optimization. Computational intelligence and Neuroscience, 2021.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:

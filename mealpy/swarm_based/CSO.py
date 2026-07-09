@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:09, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,48 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalCSO(Optimizer):
-    """
-    The original version of: Cat Swarm Optimization (CSO)
-
-    Links:
-        1. https://link.springer.com/chapter/10.1007/978-3-540-36668-3_94
-        2. https://www.hindawi.com/journals/cin/2020/4854895/
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + mixture_ratio (float): joining seeking mode with tracing mode, default=0.15
-        + smp (int): seeking memory pool, default=5 clones (larger is better but time-consuming)
-        + spc (bool): self-position considering, default=False
-        + cdc (float): counts of dimension to change (larger is more diversity but slow convergence), default=0.8
-        + srd (float): seeking range of the selected dimension (smaller is better but slow convergence), default=0.15
-        + c1 (float): same in PSO, default=0.4
-        + w_min (float): same in PSO
-        + w_max (float): same in PSO
-        + selected_strategy (int):  0: best fitness, 1: tournament, 2: roulette wheel, else: random (decrease by quality)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CSO.OriginalCSO(epoch=1000, pop_size=50, mixture_ratio = 0.15, smp = 5, spc = False, cdc = 0.8, srd = 0.15, c1 = 0.4, w_min = 0.4, w_max = 0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Chu, S.C., Tsai, P.W. and Pan, J.S., 2006, August. Cat swarm optimization. In Pacific Rim
-    international conference on artificial intelligence (pp. 854-858). Springer, Berlin, Heidelberg.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, mixture_ratio: float = 0.15, smp: int = 5,
                  spc: bool = False, cdc: float = 0.8, srd: float = 0.15, c1: float = 0.4,
@@ -144,7 +98,6 @@ class OriginalCSO(Optimizer):
         pop_new = []
         for idx in range(0, self.pop_size):
             agent = self.pop[idx].copy()
-            # tracing mode
             if self.pop[idx].flag:
                 pos_new = self.pop[idx].solution + w * self.pop[idx].velocity + \
                           self.generator.uniform() * self.c1 * (self.g_best.solution - self.pop[idx].solution)

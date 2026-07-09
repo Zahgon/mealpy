@@ -1,54 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 08:57, 12/03/2023 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalHCO(Optimizer):
-    """
-    The original version of: Human Conception Optimizer (HCO)
-
-    Links:
-        1. https://www.mathworks.com/matlabcentral/fileexchange/124200-human-conception-optimizer-hco
-        2. https://www.nature.com/articles/s41598-022-25031-6
-
-    Notes:
-        1. This algorithm shares some similarities with the PSO algorithm (equations)
-        2. The implementation of Matlab code is kinda different to the paper
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + wfp (float): (0, 1.) - weight factor for probability of fitness selection, default=0.65
-        + wfv (float): (0, 1.0) - weight factor for velocity update stage, default=0.05
-        + c1 (float): (0., 3.0) - acceleration coefficient, same as PSO, default=1.4
-        + c2 (float): (0., 3.0) - acceleration coefficient, same as PSO, default=1.4
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, HCO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = HCO.OriginalHCO(epoch=1000, pop_size=50, wfp=0.65, wfv=0.05, c1=1.4, c2=1.4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Acharya, D., & Das, D. K. (2022). A novel Human Conception Optimizer for solving optimization problems. Scientific Reports, 12(1), 21631.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, wfp: float = 0.65,
                  wfv: float = 0.05, c1: float = 1.4, c2: float = 1.4, **kwargs: object) -> None:

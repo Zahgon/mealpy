@@ -1,47 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 11:10, 15/10/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalBMO(Optimizer):
-    """
-    The original version: Barnacles Mating Optimizer (BMO)
-
-    Links:
-        1. https://ieeexplore.ieee.org/document/8441097
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + pl (int): [1, pop_size - 1], barnacle’s threshold
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BMO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BMO.OriginalBMO(epoch=1000, pop_size=50, pl = 4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wang, G.G., Deb, S. and Coelho, L.D.S., 2018. Earthworm optimisation algorithm: a bio-inspired metaheuristic algorithm
-    for global optimisation problems. International journal of bio-inspired computation, 12(1), pp.1-22.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, pl=5, **kwargs):
         super().__init__(**kwargs)

@@ -1,44 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 04:43, 02/03/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalDO(Optimizer):
-    """
-    The original version of: Dragonfly Optimization (DO)
-
-    Links:
-        1. https://link.springer.com/article/10.1007/s00521-015-1920-1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, DO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = DO.OriginalDO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mirjalili, S., 2016. Dragonfly algorithm: a new meta-heuristic optimization technique for solving single-objective,
-    discrete, and multi-objective problems. Neural computing and applications, 27(4), pp.1053-1073.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -56,7 +22,6 @@ class OriginalDO(Optimizer):
         if self.pop is None:
             self.pop = self.generate_population(self.pop_size)
         self.pop_delta = self.generate_population(self.pop_size)
-        # Initial radius of dragonflies' neighborhoods
         self.radius = (self.problem.ub - self.problem.lb) / 10
         self.delta_max = (self.problem.ub - self.problem.lb) / 10
 
@@ -86,7 +51,6 @@ class OriginalDO(Optimizer):
             pos_neighbours = []
             pos_neighbours_delta = []
             neighbours_num = 0
-            # Find the neighbouring solutions
             for j in range(0, self.pop_size):
                 dist = np.abs(self.pop[idx].solution - self.pop[j].solution)
                 if np.all(dist <= r) and np.all(dist != 0):
@@ -96,7 +60,6 @@ class OriginalDO(Optimizer):
             pos_neighbours = np.array(pos_neighbours)
             pos_neighbours_delta = np.array(pos_neighbours_delta)
 
-            # Separation: Eq 3.1, Alignment: Eq 3.2, Cohesion: Eq 3.3
             if neighbours_num > 1:
                 S = np.sum(pos_neighbours, axis=0) - neighbours_num * self.pop[idx].solution
                 A = np.sum(pos_neighbours_delta, axis=0) / neighbours_num
@@ -107,14 +70,12 @@ class OriginalDO(Optimizer):
                 C_temp = self.pop[idx].solution.copy()
             C = C_temp - self.pop[idx].solution
 
-            # Attraction to food: Eq 3.4
             dist_to_food = np.abs(self.pop[idx].solution - self.g_best.solution)
             if np.all(dist_to_food <= r):
                 F = self.g_best.solution - self.pop[idx].solution
             else:
                 F = np.zeros(self.problem.n_dims)
 
-            # Distraction from enemy: Eq 3.5
             dist_to_enemy = np.abs(self.pop[idx].solution - self.g_worst.solution)
             if np.all(dist_to_enemy <= r):
                 enemy = self.g_worst.solution + self.pop[idx].solution
@@ -134,13 +95,11 @@ class OriginalDO(Optimizer):
                     pos_new += self.get_levy_flight_step(beta=1.5, multiplier=0.01, case=-1) * self.pop[idx].solution
                     pos_delta_new = np.zeros(self.problem.n_dims)
             else:
-                # Eq. 3.6
                 temp = (a * A + c * C + s * S + f * F + e * enemy) + w * self.pop_delta[idx].solution
                 temp = np.clip(temp, -1 * self.delta_max, self.delta_max)
                 pos_delta_new = temp
                 pos_new += temp
 
-            # Amend solution
             pos_new = self.correct_solution(pos_new)
             pos_delta_new = self.correct_solution(pos_delta_new)
             agent = self.generate_empty_agent(pos_new)

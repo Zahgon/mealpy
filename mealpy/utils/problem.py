@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 17:28, 13/10/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numbers
 import numpy as np
@@ -30,53 +26,9 @@ class Problem:
         self.logger = Logger(self.log_to, log_file=self.log_file).create_logger(name=f"{__name__}.{__class__.__name__}",
                                     format_str='%(asctime)s, %(levelname)s, %(name)s [line: %(lineno)d]: %(message)s')
 
-    @property
-    def bounds(self):
-        return self._bounds
 
-    @property
-    def n_objs(self):
-        if self._n_objs is None:
-            x = self.generate_solution(encoded=True)
-            result = self.obj_func(x)
-            if isinstance(result, self.SUPPORTED_ARRAYS):
-                self._n_objs = len(np.asarray(result).ravel())
-            elif isinstance(result, numbers.Number):
-                self._n_objs = 1
-            else:
-                raise ValueError("`obj_func` must return a number, list, tuple or numpy array.")
-            if self.obj_weights is None:
-                if self._n_objs > 1:
-                    self.logger.warning(
-                        f"[Warning] Multi-objective problem detected (n_objs={self._n_objs}), "
-                        f"but `obj_weights` not provided. Defaulting to equal weights."
-                    )
-                self.obj_weights = np.ones(self._n_objs)
-            elif len(np.array(self.obj_weights).ravel()) != self._n_objs:
-                raise ValueError(f"`obj_weights` length {len(self.obj_weights)} does not match number of objectives {self._n_objs}.")
-        return self._n_objs
 
-    def __set_keyword_arguments(self, kwargs):
-        for key, value in kwargs.items():
-            setattr(self, key, value)
 
-    def set_bounds(self, bounds):
-        if isinstance(bounds, BaseVar):
-            bounds.seed = self.seed
-            self._bounds = [bounds, ]
-        elif type(bounds) in self.SUPPORTED_ARRAYS:
-            self._bounds = []
-            for bound in bounds:
-                if isinstance(bound, BaseVar):
-                    bound.seed = self.seed
-                else:
-                    raise ValueError(f"Invalid bounds. All variables in bounds should be an instance of {self.SUPPORTED_VARS}")
-                self._bounds.append(bound)
-        else:
-            raise TypeError(f"Invalid bounds. It should be type of {self.SUPPORTED_ARRAYS} or an instance of {self.SUPPORTED_VARS}")
-        self.lb = np.concatenate([bound.lb for bound in self._bounds])
-        self.ub = np.concatenate([bound.ub for bound in self._bounds])
-        self.n_dims = len(self.lb)
 
     def set_seed(self, seed: int = None) -> None:
         self.seed = seed
@@ -102,8 +54,7 @@ class Problem:
         return self.name
 
     def get_class_name(self) -> str:
-        """Get class name."""
-        return self.__class__.__name__
+        pass
 
     @staticmethod
     def encode_solution_with_bounds(x, bounds):

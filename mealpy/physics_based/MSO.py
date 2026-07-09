@@ -1,44 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 16:31, 13/09/2025 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalMSO(Optimizer):
-    """
-    The original version of: Mirage Search Optimization (MSO)
-
-    Links:
-        1. https://www.mathworks.com/matlabcentral/fileexchange/180042-mirage-search-optimization
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MSO.OriginalMSO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] He, J., Zhao, S., Ding, J., & Wang, Y. (2025). Mirage search optimization: Application to
-    path planning and engineering design problems. Advances in Engineering Software, 203, 103883.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -85,12 +51,9 @@ class OriginalMSO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Random permutation for agent selection
         ac = self.generator.permutation(self.pop_size - 1) + 1
-        # Selection of individuals for Superior mirage search
         cv = int(np.ceil((self.pop_size * (2 / 3)) * ((self.epoch - self.nfe_counter + 1) / self.epoch)))
 
-        # Superior mirage search
         pop_new = []
         for idx in ac[:cv]:
             pos_new = np.zeros(self.problem.n_dims)
@@ -127,13 +90,11 @@ class OriginalMSO(Optimizer):
                 dx = (self.sind(B) * h * self.sind(C)) / (self.sind(D) * self.sind(A))
                 dx = dx * zf
                 pos_new[k] = self.pop[idx].solution[k] + dx
-            # Bound the variables
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_agent(pos_new)
             pop_new.append(agent)
         self.pop = self.get_sorted_and_trimmed_population(self.pop + pop_new, self.pop_size, minmax=self.problem.minmax)
 
-        # Inferior mirage search
         pop_new = []
         for idx in range(self.pop_size):
             if self.g_best == self.pop[idx]:

@@ -1,46 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 11:16, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalLCO(Optimizer):
-    """
-    The original version of: Life Choice-based Optimization (LCO)
-
-    Links:
-        1. https://doi.org/10.1007/s00500-019-04443-z
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + r1 (float): [1.5, 4], coefficient factor, default = 2.35
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, LCO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = LCO.OriginalLCO(epoch=1000, pop_size=50, r1 = 2.35)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Khatri, A., Gaba, A., Rana, K.P.S. and Kumar, V., 2020. A novel life choice-based optimizer. Soft Computing, 24(12), pp.9121-9141.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, r1: float = 2.35, **kwargs: object) -> None:
         """
@@ -91,34 +55,6 @@ class OriginalLCO(Optimizer):
 
 
 class DevLCO(OriginalLCO):
-    """
-    The developed version: Life Choice-based Optimization (LCO)
-
-    Notes:
-        + The flow is changed with if else statement.
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + r1 (float): [1.5, 4], coefficient factor, default = 2.35
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, LCO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = LCO.DevLCO(epoch=1000, pop_size=50, r1 = 2.35)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, r1: float = 2.35, **kwargs: object) -> None:
         """
@@ -136,7 +72,6 @@ class DevLCO(OriginalLCO):
         Args:
             epoch (int): The current iteration
         """
-        # epoch: current chance, self.epoch: number of chances
         pop_new = []
         for idx in range(0, self.pop_size):
             prob = self.generator.random()
@@ -165,33 +100,6 @@ class DevLCO(OriginalLCO):
 
 
 class ImprovedLCO(Optimizer):
-    """
-    The improved version: Life Choice-based Optimization (ILCO)
-
-    Notes:
-        + The flow of the original LCO is kept.
-        + Gaussian distribution and mutation mechanism are added
-        + R1 parameter is removed
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, LCO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = LCO.ImprovedLCO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -213,7 +121,6 @@ class ImprovedLCO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # epoch: current chance, self.epoch: number of chances
         pop_new = []
         for idx in range(0, self.pop_size):
             rand = self.generator.random()
@@ -241,12 +148,10 @@ class ImprovedLCO(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
 
-        ## Sort the updated population based on fitness
         pop = self.get_sorted_population(self.pop, self.problem.minmax)
         local_best = pop[0].copy()
         pop_s1 = [agent.copy() for agent in pop[:self.pop_len]]
         pop_s2 = [agent.copy() for agent in pop[self.pop_len:]]
-        ## Mutation scheme
         pop_child1 = []
         for idx in range(0, self.pop_len):
             pos_new = pop_s1[idx].solution + self.generator.normal(0, 1, self.problem.n_dims) * pop_s1[idx].solution
@@ -260,7 +165,6 @@ class ImprovedLCO(Optimizer):
             pop_child1 = self.update_target_for_population(pop_child1)
             pop_s1 = self.greedy_selection_population(pop_s1, pop_child1, self.problem.minmax)
 
-        ## Search Mechanism
         pos_s1_list = [agent.solution for agent in pop_s1]
         pos_s1_mean = np.mean(pos_s1_list, axis=0)
         pop_child2 = []
@@ -275,5 +179,4 @@ class ImprovedLCO(Optimizer):
         if self.mode in self.AVAILABLE_MODES:
             pop_child2 = self.update_target_for_population(pop_s2)
             pop_s2 = self.greedy_selection_population(pop_s2, pop_child2, self.problem.minmax)
-        ## Construct a new population
         self.pop = pop_s1 + pop_s2

@@ -1,45 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 07:03, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalEO(Optimizer):
-    """
-    The original version of: Equilibrium Optimizer (EO)
-
-    Links:
-        1. https://doi.org/10.1016/j.knosys.2019.105190
-        2. https://www.mathworks.com/matlabcentral/fileexchange/73352-equilibrium-optimizer-eo
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, EO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = EO.OriginalEO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Faramarzi, A., Heidarinejad, M., Stephens, B. and Mirjalili, S., 2020. Equilibrium optimizer: A novel
-    optimization algorithm. Knowledge-Based Systems, 191, p.105190.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -52,7 +17,6 @@ class OriginalEO(Optimizer):
         self.pop_size = self.validator.check_int("pop_size", pop_size, [5, 10000])
         self.set_parameters(["epoch", "pop_size"])
         self.sort_flag = False
-        ## Fixed parameter proposed by authors
         self.V = 1
         self.a1 = 2
         self.a2 = 1
@@ -73,10 +37,8 @@ class OriginalEO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # ---------------- Memory saving-------------------  make equilibrium pool
         _, c_eq_list, _ = self.get_special_agents(self.pop, n_best=4, minmax=self.problem.minmax)
         c_pool = self.make_equilibrium_pool__(c_eq_list)
-        # Eq. 9
         t = (1 - epoch / self.epoch) ** (self.a2 * epoch / self.epoch)
         pop_new = []
         for idx in range(0, self.pop_size):
@@ -102,36 +64,6 @@ class OriginalEO(Optimizer):
 
 
 class ModifiedEO(OriginalEO):
-    """
-    The original version of: Modified Equilibrium Optimizer (MEO)
-
-    Links:
-        1. https://doi.org/10.1016/j.asoc.2020.106542
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, EO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = EO.ModifiedEO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Gupta, S., Deep, K. and Mirjalili, S., 2020. An efficient equilibrium optimizer with mutation
-    strategy for numerical optimization. Applied Soft Computing, 96, p.106542.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -150,10 +82,8 @@ class ModifiedEO(OriginalEO):
         Args:
             epoch (int): The current iteration
         """
-        # ---------------- Memory saving-------------------  make equilibrium pool
         _, c_eq_list, _ = self.get_special_agents(self.pop, n_best=4, minmax=self.problem.minmax)
         c_pool = self.make_equilibrium_pool__(c_eq_list)
-        # Eq. 9
         t = (1 - epoch / self.epoch) ** (self.a2 * epoch / self.epoch)
         pop_new = []
         for idx in range(0, self.pop_size):
@@ -176,9 +106,7 @@ class ModifiedEO(OriginalEO):
         if self.mode in self.AVAILABLE_MODES:
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
-        ## Sort the updated population based on fitness
         _, pop_s1, _ = self.get_special_agents(self.pop, n_best=self.pop_len, minmax=self.problem.minmax)
-        ## Mutation scheme
         pop_s2 = pop_s1.copy()
         pop_s2_new = []
         for idx in range(0, self.pop_len):
@@ -193,7 +121,6 @@ class ModifiedEO(OriginalEO):
             pop_s2_new = self.update_target_for_population(pop_s2_new)
             pop_s2 = self.greedy_selection_population(pop_s2_new, pop_s2, self.problem.minmax)
 
-        ## Search Mechanism
         pos_s1_list = [agent.solution for agent in pop_s1]
         pos_s1_mean = np.mean(pos_s1_list, axis=0)
         pop_s3 = []
@@ -206,7 +133,6 @@ class ModifiedEO(OriginalEO):
             if self.mode not in self.AVAILABLE_MODES:
                 pop_s3[-1].target = self.get_target(pos_new)
         pop_s3 = self.update_target_for_population(pop_s3)
-        ## Construct a new population
         self.pop = pop_s1 + pop_s2 + pop_s3
         n_left = self.pop_size - len(self.pop)
         idx_selected = self.generator.choice(range(0, len(c_pool)), n_left, replace=False)
@@ -215,37 +141,6 @@ class ModifiedEO(OriginalEO):
 
 
 class AdaptiveEO(OriginalEO):
-    """
-    The original version of: Adaptive Equilibrium Optimization (AEO)
-
-    Links:
-        1. https://doi.org/10.1016/j.engappai.2020.103836
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, EO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = EO.AdaptiveEO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Wunnava, A., Naik, M.K., Panda, R., Jena, B. and Abraham, A., 2020. A novel interdependence based
-    multilevel thresholding technique using adaptive equilibrium optimizer. Engineering Applications of
-    Artificial Intelligence, 94, p.103836.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -264,12 +159,9 @@ class AdaptiveEO(OriginalEO):
         Args:
             epoch (int): The current iteration
         """
-        # ---------------- Memory saving-------------------  make equilibrium pool
         _, c_eq_list, _ = self.get_special_agents(self.pop, n_best=4, minmax=self.problem.minmax)
         c_pool = self.make_equilibrium_pool__(c_eq_list)
-        # Eq. 9
         t = (1 - epoch / self.epoch) ** (self.a2 * epoch / self.epoch)
-        ## Memory saving, Eq 20, 21
         t = (1 - epoch / self.epoch) ** (self.a2 * epoch / self.epoch)
         pop_new = []
         for idx in range(0, self.pop_size):

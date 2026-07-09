@@ -1,49 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 10:08, 02/03/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalHC(Optimizer):
-    """
-    The original version of: Hill Climbing (HC)
-
-    Notes:
-        + The number of neighbour solutions are equal to user defined
-        + The step size to calculate neighbour group is randomized
-        + HC is single-based solution, so the pop_size parameter is not matter in this algorithm
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + neighbour_size (int): [2, 1000], fixed parameter, sensitive exploitation parameter, Default: 50
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, HC
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = HC.OriginalHC(epoch=1000, pop_size=50, neighbour_size = 50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Mitchell, M., Holland, J. and Forrest, S., 1993. When will a genetic algorithm
-    outperform hill climbing. Advances in neural information processing systems, 6.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 2, neighbour_size: int = 50, **kwargs: object) -> None:
         """
@@ -79,40 +40,6 @@ class OriginalHC(Optimizer):
 
 
 class SwarmHC(Optimizer):
-    """
-    The developed version: Swarm-based Hill Climbing (S-HC)
-
-    Notes
-    ~~~~~
-    + Based on swarm-of people are trying to climb on the mountain idea
-    + The number of neighbour solutions are equal to population size
-    + The step size to calculate neighbour is randomized and based on rank of solution.
-        + The guys near on top of mountain will move slower than the guys on bottom of mountain.
-        + Imagination: exploration when far from global best, and exploitation when near global best
-    + Who on top of mountain first will be the winner. (global optimal)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + neighbour_size (int): [2, pop_size/2], fixed parameter, sensitive exploitation parameter, Default: 10
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, HC
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = HC.SwarmHC(epoch=1000, pop_size=50, neighbour_size = 10)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
 
     def __init__(self, epoch=10000, pop_size=100, neighbour_size=10, **kwargs):
         """

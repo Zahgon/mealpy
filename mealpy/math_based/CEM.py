@@ -1,49 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 18:08, 19/04/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalCEM(Optimizer):
-    """
-    The original version of: Cross-Entropy Method (CEM)
-
-    Links:
-        1. https://github.com/clever-algorithms/CleverAlgorithms
-        2. https://doi.org/10.1007/s10479-005-5724-z
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + n_best (int): N selected solutions as a samples for next evolution
-        + alpha (float): weight factor for means and stdevs (normal distribution)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, CEM
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = CEM.OriginalCEM(epoch=1000, pop_size=50, n_best = 20, alpha = 0.7)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] De Boer, P.T., Kroese, D.P., Mannor, S. and Rubinstein, R.Y., 2005. A tutorial on the
-    cross-entropy method. Annals of operations research, 134(1), pp.19-67.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, n_best: int = 20, alpha: float = 0.7, **kwargs: object) -> None:
         """
@@ -72,7 +33,6 @@ class OriginalCEM(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Selected the best samples and update means and stdevs
         pop_best = self.pop[:self.n_best]
         pos_list = np.array([agent.solution for agent in pop_best])
         means_new = np.mean(pos_list, axis=0)
@@ -80,7 +40,6 @@ class OriginalCEM(Optimizer):
         stdevs_new = np.mean((pos_list - means_new_repeat) ** 2, axis=0)
         self.means = self.alpha * self.means + (1.0 - self.alpha) * means_new
         self.stdevs = np.abs(self.alpha * self.stdevs + (1.0 - self.alpha) * stdevs_new)
-        ## Create new population for next generation
         pop_new = []
         for idx in range(0, self.pop_size):
             pos_new = self.generator.normal(self.means, self.stdevs)

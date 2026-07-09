@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 15:05, 03/06/2021 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from math import gamma
@@ -11,37 +7,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalSLO(Optimizer):
-    """
-    The original version of: Sea Lion Optimization Algorithm (SLO)
-
-    Notes:
-        + There are some unclear equations and parameters in the original paper
-        + https://www.researchgate.net/publication/333516932_Sea_Lion_Optimization_Algorithm
-        + https://doi.org/10.14569/IJACSA.2019.0100548
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SLO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SLO.OriginalSLO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Masadeh, R., Mahafzah, B.A. and Sharieh, A., 2019. Sea lion optimization algorithm. Sea, 10(5), p.388.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -81,7 +46,6 @@ class OriginalSLO(Optimizer):
                     pos_new = self.pop[ri].solution - c * np.abs(2 * self.generator.random() * self.pop[ri].solution - self.pop[idx].solution)
             else:
                 pos_new = np.abs(self.g_best.solution - self.pop[idx].solution) * np.cos(2 * np.pi * self.generator.uniform(-1, 1)) + self.g_best.solution
-            # In the paper doesn't check also doesn't update old solution at this point
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_empty_agent(pos_new)
             pop_new.append(agent)
@@ -94,33 +58,6 @@ class OriginalSLO(Optimizer):
 
 
 class ModifiedSLO(Optimizer):
-    """
-    The original version of: Modified Sea Lion Optimization (M-SLO)
-
-    Notes:
-        + Local best idea in PSO is inspired
-        + Levy-flight technique is used
-        + Shrink encircling idea is used
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SLO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SLO.ModifiedSLO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
         Args:
@@ -208,37 +145,6 @@ class ModifiedSLO(Optimizer):
 
 
 class ImprovedSLO(ModifiedSLO):
-    """
-    The original version: Improved Sea Lion Optimization (ImprovedSLO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (float): Local coefficient same as PSO, default = 1.2
-        + c2 (float): Global coefficient same as PSO, default = 1.2
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SLO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = SLO.ImprovedSLO(epoch=1000, pop_size=50, c1=1.2, c2=1.5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Nguyen, Binh Minh, Trung Tran, Thieu Nguyen, and Giang Nguyen. "An improved sea lion optimization for workload elasticity
-    prediction with neural networks." International Journal of Computational Intelligence Systems 15, no. 1 (2022): 90.
-    """
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 1.2, c2: float = 1.2, **kwargs: object) -> None:
         """
         Args:
@@ -272,15 +178,11 @@ class ImprovedSLO(ModifiedSLO):
             agent = self.pop[idx].copy()
             if SP_leader < 0.5:
                 if c < 1:  # Exploitation improved by historical movement + global best affect
-                    # pos_new = g_best.solution - c * np.abs(2 * rand() * g_best.solution - pop[i].solution)
                     dif1 = np.abs(2 * self.generator.random() * self.g_best.solution - self.pop[idx].solution)
                     dif2 = np.abs(2 * self.generator.random() * self.pop[idx].local_solution - self.pop[idx].solution)
                     pos_new = self.c1 * self.generator.random() * (self.pop[idx].solution - dif1) + \
                               self.c2 * self.generator.random() * (self.pop[idx].solution - dif2)
                 else:  # Exploration improved by opposition-based learning
-                    # Create a new solution by equation below
-                    # Then create an opposition solution of above solution
-                    # Compare both of them and keep the good one (Searching at both direction)
                     pos_new = self.g_best.solution + c * self.generator.normal(0, 1, self.problem.n_dims) * (self.g_best.solution - self.pop[idx].solution)
                     pos_new = self.correct_solution(pos_new)
                     target_new = self.get_target(pos_new)

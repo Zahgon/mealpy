@@ -1,47 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 14:52, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalMRFO(Optimizer):
-    """
-    The original version of: Manta Ray Foraging Optimization (MRFO)
-
-    Links:
-        1. https://doi.org/10.1016/j.engappai.2019.103300
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + somersault_range (float): [1.5, 3], somersault factor that decides the somersault range of manta rays, default=2
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MRFO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MRFO.OriginalMRFO(epoch=1000, pop_size=50, somersault_range = 2.0)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Zhao, W., Zhang, Z. and Wang, L., 2020. Manta ray foraging optimization: An effective bio-inspired
-    optimizer for engineering applications. Engineering Applications of Artificial Intelligence, 87, p.103300.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, somersault_range: float = 2.0, **kwargs: object) -> None:
         """
@@ -66,7 +29,6 @@ class OriginalMRFO(Optimizer):
         """
         pop_new = []
         for idx in range(0, self.pop_size):
-            # Cyclone foraging (Eq. 5, 6, 7)
             if self.generator.random() < 0.5:
                 r1 = self.generator.uniform()
                 beta = 2 * np.exp(r1 * (self.epoch - epoch) / self.epoch) * np.sin(2 * np.pi * r1)
@@ -86,7 +48,6 @@ class OriginalMRFO(Optimizer):
                     else:
                         x_t1 = self.g_best.solution + self.generator.uniform() * (self.pop[idx - 1].solution - self.pop[idx].solution) + \
                                beta * (self.g_best.solution - self.pop[idx].solution)
-            # Chain foraging (Eq. 1,2)
             else:
                 r = self.generator.uniform()
                 alpha = 2 * r * np.sqrt(np.abs(np.log(r)))
@@ -108,7 +69,6 @@ class OriginalMRFO(Optimizer):
         _, g_best = self.update_global_best_agent(self.pop, save=False)
         pop_child = []
         for idx in range(0, self.pop_size):
-            # Somersault foraging   (Eq. 8)
             x_t1 = self.pop[idx].solution + self.somersault_range * \
                    (self.generator.uniform() * g_best.solution - self.generator.uniform() * self.pop[idx].solution)
             pos_new = self.correct_solution(x_t1)
@@ -123,40 +83,6 @@ class OriginalMRFO(Optimizer):
 
 
 class WMQIMRFO(Optimizer):
-    """
-    The original version of: Wavelet Mutation and Quadratic Interpolation MRFO (WMQIMRFO)
-
-    Links:
-        1. https://doi.org/10.1016/j.knosys.2021.108071
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + somersault_range (float): [1.5, 3], somersault factor that decides the somersault range of manta rays, default=2
-        + pm (float): (0.0, 1.0), probability mutation, default = 0.5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, MRFO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = MRFO.WMQIMRFO(epoch=1000, pop_size=50, somersault_range = 2.0, pm=0.5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] G. Hu, M. Li, X. Wang et al., An enhanced manta ray foraging optimization algorithm for shape optimization of
-    complex CCG-Ball curves, Knowledge-Based Systems (2022), doi: https://doi.org/10.1016/j.knosys.2021.108071.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, somersault_range: float = 2.0, pm: float = 0.5, **kwargs: object) -> None:
         """
@@ -186,8 +112,6 @@ class WMQIMRFO(Optimizer):
             x_t = self.pop[idx].solution
             x_t1 = self.pop[idx-1].solution
 
-            ## Morlet wavelet mutation strategy
-            ## Goal is to jump out of local optimum --> Performed in exploration stage
             s_constant = 2.0
             a = s_constant * (1.0 / s_constant) ** (1.0 - epoch / self.epoch)
             theta = self.generator.uniform(-2.5 * a, 2.5 * a)
@@ -240,7 +164,6 @@ class WMQIMRFO(Optimizer):
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
         _, g_best = self.update_global_best_agent(self.pop, save=False)
 
-        # Somersault foraging   (Eq. 8)
         pop_child = []
         for idx in range(0, self.pop_size):
             pos_new = self.pop[idx].solution + self.somersault_range * \
@@ -256,7 +179,6 @@ class WMQIMRFO(Optimizer):
             self.pop = self.greedy_selection_population(self.pop, pop_child, self.problem.minmax)
         self.pop, g_best = self.update_global_best_agent(self.pop, save=False)
 
-        # Quadratic Interpolation
         pop_new = []
         for idx in range(0, self.pop_size):
             idx2, idx3 = idx + 1, idx + 2

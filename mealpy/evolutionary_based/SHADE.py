@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 08:37, 17/06/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,40 +6,6 @@ from scipy.stats import cauchy
 
 
 class OriginalSHADE(Optimizer):
-    """
-    The original version of: Success-History Adaptation Differential Evolution (OriginalSHADE)
-
-    Links:
-        1. https://doi.org/10.1109/CEC.2013.6557555
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + miu_f (float): [0.4, 0.6], initial weighting factor, default = 0.5
-        + miu_cr (float): [0.4, 0.6], initial cross-over probability, default = 0.5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SHADE
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = SHADE.OriginalSHADE(epoch=1000, pop_size=50, miu_f = 0.5, miu_cr = 0.5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Tanabe, R. and Fukunaga, A., 2013, June. Success-history based parameter adaptation for
-    differential evolution. In 2013 IEEE congress on evolutionary computation (pp. 71-78). IEEE.
-    """
 
     def __init__(self, epoch: int = 750, pop_size: int = 100, miu_f: float = 0.5, miu_cr: float = 0.5, **kwargs: object) -> None:
         """
@@ -56,9 +18,7 @@ class OriginalSHADE(Optimizer):
         super().__init__(**kwargs)
         self.epoch = self.validator.check_int("epoch", epoch, [1, 100000])
         self.pop_size = self.validator.check_int("pop_size", pop_size, [5, 10000])
-        # the initial f, location is changed then that f is good
         self.miu_f = self.validator.check_float("miu_f", miu_f, (0, 1.0))
-        # the initial cr,
         self.miu_cr = self.validator.check_float("miu_cr", miu_cr, (0, 1.0))
         self.set_parameters(["epoch", "pop_size", "miu_f", "miu_cr"])
         self.sort_flag = False
@@ -69,7 +29,6 @@ class OriginalSHADE(Optimizer):
         self.dyn_pop_archive = list()
         self.k_counter = 0
 
-    ### Survivor Selection
     def weighted_lehmer_mean(self, list_objects, list_weights):
         up = list_weights * list_objects ** 2
         down = list_weights * list_objects
@@ -92,7 +51,6 @@ class OriginalSHADE(Optimizer):
         pop_sorted = self.get_sorted_population(self.pop, self.problem.minmax)
         pop = []
         for idx in range(0, self.pop_size):
-            ## Calculate adaptive parameter cr and f
             idx_rand = self.generator.integers(0, self.pop_size)
             cr = self.generator.normal(self.dyn_miu_cr[idx_rand], 0.1)
             cr = np.clip(cr, 0, 1)
@@ -132,7 +90,6 @@ class OriginalSHADE(Optimizer):
                 list_cr_index.append(idx)
                 self.pop[idx] = pop[idx].copy()
                 self.dyn_pop_archive.append(pop[idx].copy())
-        # Randomly remove solution
         temp = len(self.dyn_pop_archive) - self.pop_size
         if temp > 0:
             idx_list = self.generator.choice(range(0, len(self.dyn_pop_archive)), temp, replace=False)
@@ -142,9 +99,7 @@ class OriginalSHADE(Optimizer):
                     archive_pop_new.append(agent.copy())
             self.dyn_pop_archive = archive_pop_new
 
-        # Update miu_cr and miu_f
         if len(list_f) != 0 and len(list_cr) != 0:
-            # Eq.13, 14, 10
             list_fit_old = np.ones(len(list_cr_index))
             list_fit_new = np.ones(len(list_cr_index))
             idx_increase = 0
@@ -166,40 +121,6 @@ class OriginalSHADE(Optimizer):
 
 
 class L_SHADE(Optimizer):
-    """
-    The original version of: Linear Population Size Reduction Success-History Adaptation Differential Evolution (LSHADE)
-
-    Links:
-        1. https://metahack.org/CEC2014-Tanabe-Fukunaga.pdf
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + miu_f (float): [0.4, 0.6], initial weighting factor, default = 0.5
-        + miu_cr (float): [0.4, 0.6], initial cross-over probability, default = 0.5
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, SHADE
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = SHADE.L_SHADE(epoch=1000, pop_size=50, miu_f = 0.5, miu_cr = 0.5)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Tanabe, R. and Fukunaga, A.S., 2014, July. Improving the search performance of SHADE using
-    linear population size reduction. In 2014 IEEE congress on evolutionary computation (CEC) (pp. 1658-1665). IEEE.
-    """
 
     def __init__(self, epoch: int = 750, pop_size: int = 100, miu_f: float = 0.5, miu_cr: float = 0.5, **kwargs: object) -> None:
         """
@@ -218,7 +139,6 @@ class L_SHADE(Optimizer):
         self.sort_flag = False
 
     def initialize_variables(self):
-        # Dynamic variable
         self.dyn_miu_f = self.miu_f * np.ones(self.pop_size)  # list the initial f,
         self.dyn_miu_cr = self.miu_cr * np.ones(self.pop_size)  # list the initial cr,
         self.dyn_pop_archive = list()
@@ -226,7 +146,6 @@ class L_SHADE(Optimizer):
         self.k_counter = 0
         self.n_min = int(self.pop_size / 5)
 
-    ### Survivor Selection
     def weighted_lehmer_mean(self, list_objects, list_weights):
         up = np.sum(list_weights * list_objects ** 2)
         down = np.sum(list_weights * list_objects)
@@ -249,7 +168,6 @@ class L_SHADE(Optimizer):
         pop_sorted = self.get_sorted_population(self.pop, self.problem.minmax)
         pop = []
         for idx in range(0, self.pop_size):
-            ## Calculate adaptive parameter cr and f
             idx_rand = self.generator.integers(0, self.pop_size)
             cr = self.generator.normal(self.dyn_miu_cr[idx_rand], 0.1)
             cr = np.clip(cr, 0, 1)
@@ -288,7 +206,6 @@ class L_SHADE(Optimizer):
                 list_cr_index.append(idx)
                 self.pop[idx] = pop[idx].copy()
                 self.dyn_pop_archive.append(self.pop[idx].copy())
-        # Randomly remove solution
         temp = len(self.dyn_pop_archive) - self.pop_size
         if temp > 0:
             idx_list = self.generator.choice(range(0, len(self.dyn_pop_archive)), temp, replace=False)
@@ -297,9 +214,7 @@ class L_SHADE(Optimizer):
                 if idx not in idx_list:
                     archive_pop_new.append(agent.copy())
             self.dyn_pop_archive = archive_pop_new
-        # Update miu_cr and miu_f
         if len(list_f) != 0 and len(list_cr) != 0:
-            # Eq.13, 14, 10
             list_fit_old = np.ones(len(list_cr_index))
             list_fit_new = np.ones(len(list_cr_index))
             idx_increase = 0
@@ -315,5 +230,4 @@ class L_SHADE(Optimizer):
             self.k_counter += 1
             if self.k_counter >= self.dyn_pop_size:
                 self.k_counter = 0
-        # Linear Population Size Reduction
         self.dyn_pop_size = round(self.pop_size + epoch * ((self.n_min - self.pop_size) / self.epoch))

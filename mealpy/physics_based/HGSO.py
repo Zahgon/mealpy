@@ -1,47 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 07:03, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalHGSO(Optimizer):
-    """
-    The original version of: Henry Gas Solubility Optimization (HGSO)
-
-    Links:
-        1. https://www.sciencedirect.com/science/article/abs/pii/S0167739X19306557
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + n_clusters (int): [2, 10], number of clusters, default = 2
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, HGSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = HGSO.OriginalHGSO(epoch=1000, pop_size=50, n_clusters = 3)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Hashim, F.A., Houssein, E.H., Mabrouk, M.S., Al-Atabany, W. and Mirjalili, S., 2019. Henry gas solubility
-    optimization: A novel physics-based algorithm. Future Generation Computer Systems, 101, pp.646-667.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, n_clusters: int = 2, **kwargs: object) -> None:
         """
@@ -98,13 +61,10 @@ class OriginalHGSO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        ## Loop based on the number of cluster in swarm (number of gases type)
         for idx in range(self.n_clusters):
-            ### Loop based on the number of individual in each gases type
             pop_new = []
             for jdx in range(self.n_elements):
                 F = -1.0 if self.generator.uniform() < 0.5 else 1.0
-                ##### Based on Eq. 8, 9, 10
                 self.H_j = self.H_j * np.exp(-self.C_j * (1.0 / np.exp(-epoch / self.epoch) - 1.0 / self.T0))
                 S_ij = self.K * self.H_j * self.P_ij
                 gama = self.beta * np.exp(- ((self.p_best[idx].target.fitness + self.epsilon) / (self.pop_group[idx][jdx].target.fitness + self.epsilon)))
@@ -119,13 +79,9 @@ class OriginalHGSO(Optimizer):
             self.pop_group[idx] = pop_new
         self.pop = self.flatten_group__(self.pop_group)
 
-        ## Update Henry's coefficient using Eq.8
         self.H_j = self.H_j * np.exp(-self.C_j * (1.0 / np.exp(-epoch / self.epoch) - 1.0 / self.T0))
-        ## Update the solubility of each gas using Eq.9
         S_ij = self.K * self.H_j * self.P_ij
-        ## Rank and select the number of worst agents using Eq. 11
         N_w = int(self.pop_size * (self.generator.uniform(0, 0.1) + 0.1))
-        ## Update the position of the worst agents using Eq. 12
         sorted_id_pos = np.argsort([x.target.fitness for x in self.pop])
 
         pop_new = []

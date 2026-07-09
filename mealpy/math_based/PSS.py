@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 19:38, 10/03/2022 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
 
 import numpy as np
 from scipy.stats import qmc
@@ -10,40 +6,6 @@ from mealpy.optimizer import Optimizer
 
 
 class OriginalPSS(Optimizer):
-    """
-    The original version of: Pareto-like Sequential Sampling (PSS)
-
-    Links:
-        1. https://doi.org/10.1007/s00500-021-05853-8
-        2. https://github.com/eesd-epfl/pareto-optimizer
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + acceptance_rate (float): [0.7-0.96], the probability of accepting a solution in the normal range, default=0.9
-        + sampling_method (str): 'LHS': Latin-Hypercube or 'MC': 'MonteCarlo', default="LHS"
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSS
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = PSS.OriginalPSS(epoch=1000, pop_size=50, acceptance_rate = 0.8, sampling_method = "LHS")
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Shaqfa, M. and Beyer, K., 2021. Pareto-like sequential sampling heuristic for global optimisation. Soft Computing, 25(14), pp.9077-9096.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, acceptance_rate: float = 0.9, sampling_method: str = "LHS", **kwargs: object) -> None:
         """
@@ -98,25 +60,18 @@ class OriginalPSS(Optimizer):
         for idx in range(0, self.pop_size):
             pos_new = self.pop[idx].solution.copy()
             for k in range(self.problem.n_dims):
-                # Update the ranges
                 deviation = self.generator.uniform(min(0, self.g_best.solution[k]), max(0, self.g_best.solution[k]))
                 if self.new_solution:
-                    # The deviation is positive dynamic real number
                     deviation = abs(0.5 * (1. - self.acceptance_rate) * (self.problem.ub[k] - self.problem.lb[k])) * (1 - (epoch / self.epoch))
                 reduced_lb = self.g_best.solution[k] - deviation
                 reduced_lb = np.amax([reduced_lb, self.problem.lb[k]])
                 reduced_ub = reduced_lb + deviation * 2.
                 reduced_ub = np.amin([reduced_ub, self.problem.ub[k]])
-                # Choose new solution
                 if self.generator.random() <= self.acceptance_rate:
-                    # choose a solution from the prominent domain
                     pos_new[k] = reduced_lb + pop_rand[idx, k] * (reduced_ub - reduced_lb)
                 else:
-                    # choose a solution from the overall domain
                     pos_new[k] = self.problem.lb[k] + pop_rand[idx, k] * (self.problem.ub[k] - self.problem.lb[k])
-                # Round for the step size
                 pos_new = np.round(pos_new / self.steps) * self.steps
-            # Check the bound
             pos_new = self.correct_solution(pos_new)
             agent = self.generate_empty_agent(pos_new)
             pop_new.append(agent)

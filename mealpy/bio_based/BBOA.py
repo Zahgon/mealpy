@@ -1,45 +1,10 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 12:51, 18/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
 
 
 class OriginalBBOA(Optimizer):
-    """
-    The original version of: Brown-Bear Optimization Algorithm (BBOA)
-
-    Links:
-        1. https://www.mathworks.com/matlabcentral/fileexchange/125490-brown-bear-optimization-algorithm
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, BBOA
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "minmax": "min",
-    >>>     "obj_func": objective_function
-    >>> }
-    >>>
-    >>> model = BBOA.OriginalBBOA(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Prakash, T., Singh, P. P., Singh, V. P., & Singh, S. N. (2023). A Novel Brown-bear Optimization
-    Algorithm for Solving Economic Dispatch Problem. In Advanced Control & Optimization Paradigms for
-    Energy System Operation and Management (pp. 137-164). River Publishers.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -62,7 +27,6 @@ class OriginalBBOA(Optimizer):
         """
         pp = epoch / self.epoch
 
-        ## Pedal marking behaviour
         pop_new = []
         for idx in range(0, self.pop_size):
             if pp <= 1/3:           # Gait while walking
@@ -83,7 +47,6 @@ class OriginalBBOA(Optimizer):
             pop_new = self.update_target_for_population(pop_new)
             self.pop = self.greedy_selection_population(self.pop, pop_new, self.problem.minmax)
 
-        ## Sniffing of pedal marks
         pop_new = []
         for idx in range(0, self.pop_size):
             kk = self.generator.choice(list(set(range(0, self.pop_size)) - {idx}))

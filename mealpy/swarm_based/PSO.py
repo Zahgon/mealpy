@@ -1,8 +1,4 @@
 #!/usr/bin/env python
-# Created by "Thieu" at 09:49, 17/03/2020 ----------%
-#       Email: nguyenthieu2102@gmail.com            %
-#       Github: https://github.com/thieu1995        %
-# --------------------------------------------------%
 
 import numpy as np
 from mealpy.optimizer import Optimizer
@@ -10,38 +6,6 @@ from mealpy.utils.agent import Agent
 
 
 class OriginalPSO(Optimizer):
-    """
-    The original version of: Particle Swarm Optimization (PSO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (float): [1, 3], local coefficient, default = 2.05
-        + c2 (float): [1, 3], global coefficient, default = 2.05
-        + w (float): (0., 1.0), Weight min of bird, default = 0.4
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.OriginalPSO(epoch=1000, pop_size=50, c1=2.05, c2=20.5, w=0.4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Kennedy, J. and Eberhart, R., 1995, November. Particle swarm optimization. In Proceedings of
-    ICNN'95-international conference on neural networks (Vol. 4, pp. 1942-1948). IEEE.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 2.05, c2: float = 2.05, w: float = 0.4, **kwargs: object) -> None:
         """
@@ -91,7 +55,6 @@ class OriginalPSO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Update weight after each move count  (weight down)
         for idx in range(0, self.pop_size):
             cognitive = self.c1 * self.generator.random(self.problem.n_dims) * (self.pop[idx].local_solution - self.pop[idx].solution)
             social = self.c2 * self.generator.random(self.problem.n_dims) * (self.g_best.solution - self.pop[idx].solution)
@@ -106,39 +69,6 @@ class OriginalPSO(Optimizer):
 
 
 class AIW_PSO(Optimizer):
-    """
-    The original version of: Adaptive Inertia Weight Particle Swarm Optimization (AIW-PSO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (float): [1, 3], local coefficient, default = 2.05
-        + c2 (float): [1, 3], global coefficient, default = 2.05
-        + alpha (float): [0., 1.0], The positive constant, default = 0.4
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.AIW_PSO(epoch=1000, pop_size=50, c1=2.05, c2=20.5, alpha=0.4)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Qin, Z., Yu, F., Shi, Z., Wang, Y. (2006). Adaptive Inertia Weight Particle Swarm Optimization. In: Rutkowski, L.,
-    Tadeusiewicz, R., Zadeh, L.A., Żurada, J.M. (eds) Artificial Intelligence and Soft Computing – ICAISC 2006. ICAISC 2006.
-    Lecture Notes in Computer Science(), vol 4029. Springer, Berlin, Heidelberg. https://doi.org/10.1007/11785231_48
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 2.05, c2: float = 2.05, alpha: float = 0.4, **kwargs: object) -> None:
         """
@@ -208,39 +138,6 @@ class AIW_PSO(Optimizer):
 
 
 class LDW_PSO(Optimizer):
-    """
-    The original version of: Linearly Decreasing inertia Weight Particle Swarm Optimization (LDW-PSO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (float): [1, 3], local coefficient, default = 2.05
-        + c2 (float): [1, 3], global coefficient, default = 2.05
-        + w_min (float): [0.1, 0.5], Weight min of bird, default = 0.4
-        + w_max (float): [0.8, 2.0], Weight max of bird, default = 0.9
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.LDW_PSO(epoch=1000, pop_size=50, c1=2.05, c2=20.5, w_min=0.4, w_max=0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Shi, Yuhui, and Russell Eberhart. "A modified particle swarm optimizer." In 1998 IEEE international conference on
-    evolutionary computation proceedings. IEEE world congress on computational intelligence (Cat. No. 98TH8360), pp. 69-73. IEEE, 1998.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 2.05, c2: float = 2.05,
                  w_min: float = 0.4, w_max: float = 0.9, **kwargs: object) -> None:
@@ -293,7 +190,6 @@ class LDW_PSO(Optimizer):
         Args:
             epoch (int): The current iteration
         """
-        # Update weight after each move count  (weight down)
         w = (self.epoch - epoch) / self.epoch * (self.w_max - self.w_min) + self.w_min
         for idx in range(0, self.pop_size):
             cognitive = self.c1 * self.generator.random(self.problem.n_dims) * (self.pop[idx].local_solution - self.pop[idx].solution)
@@ -310,33 +206,6 @@ class LDW_PSO(Optimizer):
 
 
 class P_PSO(Optimizer):
-    """
-    The original version of: Phasor Particle Swarm Optimization (P-PSO)
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.P_PSO(epoch=1000, pop_size=50)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Ghasemi, M., Akbari, E., Rahimnejad, A., Razavi, S.E., Ghavidel, S. and Li, L., 2019.
-    Phasor particle swarm optimization: a simple and efficient variant of PSO. Soft Computing, 23(19), pp.9701-9718.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, **kwargs: object) -> None:
         """
@@ -395,37 +264,6 @@ class P_PSO(Optimizer):
 
 
 class HPSO_TVAC(P_PSO):
-    """
-    The original version of: Hierarchical PSO Time-Varying Acceleration (HPSO-TVAC)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + ci (float): [0.3, 1.0], c initial, default = 0.5
-        + cf (float): [0.0, 0.3], c final, default = 0.1
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.HPSO_TVAC(epoch=1000, pop_size=50, ci=0.5, cf=0.1)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Ghasemi, M., Aghaei, J. and Hadipour, M., 2017. New self-organising hierarchical PSO with
-    jumping time-varying acceleration coefficients. Electronics Letters, 53(20), pp.1360-1362.
-    """
 
     def __init__(self, epoch=10000, pop_size=100, ci=0.5, cf=0.1, **kwargs):
         """
@@ -459,13 +297,11 @@ class HPSO_TVAC(P_PSO):
                 w = self.generator.normal()
             c1_it = np.abs(w) ** (c_it * w)
             c2_it = np.abs(1 - w) ** (c_it / (1 - w))
-            #################### HPSO
             v_new = c1_it * self.generator.uniform(0, 1, self.problem.n_dims) * (self.pop[idx].local_solution - self.pop[idx].solution) + \
                     c2_it * self.generator.uniform(0, 1, self.problem.n_dims) * \
                     (self.g_best.solution + self.pop[idx_k].local_solution - 2 * self.pop[idx].solution)
             v_new = np.where(v_new == 0, np.sign(0.5 - self.generator.uniform()) * self.generator.uniform() * self.v_max, v_new)
             v_new = np.sign(v_new) * np.minimum(np.abs(v_new), self.v_max)
-            #########################
             v_new = np.minimum(np.maximum(v_new, -self.v_max), self.v_max)
             pos_new = self.pop[idx].solution + v_new
             pos_new = self.correct_solution(pos_new)
@@ -478,39 +314,6 @@ class HPSO_TVAC(P_PSO):
 
 
 class C_PSO(P_PSO):
-    """
-    The original version of: Chaos Particle Swarm Optimization (C-PSO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c1 (float): [1.0, 3.0] local coefficient, default = 2.05
-        + c2 (float): [1.0, 3.0] global coefficient, default = 2.05
-        + w_min (float): [0.1, 0.4], Weight min of bird, default = 0.4
-        + w_max (float): [0.4, 2.0], Weight max of bird, default = 0.9
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.C_PSO(epoch=1000, pop_size=50, c1=2.05, c2=2.05, w_min=0.4, w_max=0.9)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Liu, B., Wang, L., Jin, Y.H., Tang, F. and Huang, D.X., 2005. Improved particle swarm optimization
-    combined with chaos. Chaos, Solitons & Fractals, 25(5), pp.1261-1271.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c1: float = 2.05, c2: float = 2.05,
                  w_min: float = 0.4, w_max: float = 0.9, **kwargs: object) -> None:
@@ -577,7 +380,6 @@ class C_PSO(P_PSO):
             if self.compare_target(target, self.pop[idx].local_target, self.problem.minmax):
                 self.pop[idx].update(local_solution=pos_new.copy(), local_target=target.copy())
 
-        ## Implement chaostic local search for the best solution
         g_best = self.g_best.copy()
         cx_best_0 = (self.g_best.solution - self.problem.lb) / (self.problem.ub - self.problem.lb)  # Eq. 7
         cx_best_1 = 4 * cx_best_0 * (1 - cx_best_0)  # Eq. 6
@@ -598,39 +400,6 @@ class C_PSO(P_PSO):
 
 
 class CL_PSO(Optimizer):
-    """
-    The original version of: Comprehensive Learning Particle Swarm Optimization (CL-PSO)
-
-    Hyper-parameters should fine-tune in approximate range to get faster convergence toward the global optimum:
-        + c_local (float): [1.0, 3.0], local coefficient, default = 1.2
-        + w_min (float): [0.1, 0.5], Weight min of bird, default = 0.4
-        + w_max (float): [0.7, 2.0], Weight max of bird, default = 0.9
-        + max_flag (int): [5, 20], Number of times, default = 7
-
-    Examples
-    ~~~~~~~~
-    >>> import numpy as np
-    >>> from mealpy import FloatVar, PSO
-    >>>
-    >>> def objective_function(solution):
-    >>>     return np.sum(solution**2)
-    >>>
-    >>> problem_dict = {
-    >>>     "bounds": FloatVar(lb=(-10.,) * 30, ub=(10.,) * 30, name="delta"),
-    >>>     "obj_func": objective_function,
-    >>>     "minmax": "min",
-    >>> }
-    >>>
-    >>> model = PSO.CL_PSO(epoch=1000, pop_size=50, c_local = 1.2, w_min=0.4, w_max=0.9, max_flag = 7)
-    >>> g_best = model.solve(problem_dict)
-    >>> print(f"Solution: {g_best.solution}, Fitness: {g_best.target.fitness}")
-    >>> print(f"Solution: {model.g_best.solution}, Fitness: {model.g_best.target.fitness}")
-
-    References
-    ~~~~~~~~~~
-    [1] Liang, J.J., Qin, A.K., Suganthan, P.N. and Baskar, S., 2006. Comprehensive learning particle swarm optimizer
-    for global optimization of multimodal functions. IEEE transactions on evolutionary computation, 10(3), pp.281-295.
-    """
 
     def __init__(self, epoch: int = 10000, pop_size: int = 100, c_local: float = 1.2,
                  w_min: float = 0.4, w_max: float = 0.9, max_flag: int = 7, **kwargs: object) -> None:
